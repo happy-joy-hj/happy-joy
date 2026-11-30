@@ -1,0 +1,94 @@
+/*
+ * Mochi's continuous idle motion. Everything is scoped under `.idle` on the
+ * root <svg> and only runs when the user has not requested reduced motion,
+ * so omitting `.idle` (e.g. a future motion toggle) stops all idle animation.
+ *
+ * Transform origins use SVG user units (viewBox 0 0 200 200).
+ */
+
+@media (prefers-reduced-motion: no-preference) {
+  .idle .breathe {
+    transform-box: view-box;
+    transform-origin: 100px 179px;
+    animation: mochi-breathe 4.6s ease-in-out infinite;
+  }
+
+  .idle .shadow {
+    transform-box: view-box;
+    transform-origin: 100px 183px;
+    animation: mochi-shadow 4.6s ease-in-out infinite;
+  }
+
+  .idle .blink {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: mochi-blink 11s ease-in-out infinite;
+  }
+
+  .idle .steam {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    animation: mochi-steam 2.6s ease-in-out infinite;
+  }
+
+  .idle .steam:nth-child(2) {
+    animation-delay: -1.3s;
+  }
+}
+
+@keyframes mochi-breathe {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+
+  50% {
+    transform: scale(0.992, 1.022);
+  }
+}
+
+@keyframes mochi-shadow {
+  0%,
+  100% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+
+  50% {
+    transform: scaleX(0.96);
+    opacity: 0.85;
+  }
+}
+
+/* Two brief blinks per 11s cycle at uneven spacing (~5.8s, then ~5.2s). */
+@keyframes mochi-blink {
+  0%,
+  43%,
+  45.4%,
+  96%,
+  98.4%,
+  100% {
+    transform: scaleY(1);
+  }
+
+  44.2%,
+  97.2% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes mochi-steam {
+  0% {
+    transform: translateY(4px);
+    opacity: 0;
+  }
+
+  35% {
+    opacity: 1;
+  }
+
+  100% {
+    transform: translateY(-6px);
+    opacity: 0;
+  }
+}
