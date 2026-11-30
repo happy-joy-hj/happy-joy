@@ -1,5 +1,7 @@
 import { useId } from "react";
 
+import styles from "./mochi-character.module.css";
+
 export const MOCHI_EXPRESSIONS = [
   "preparation",
   "brewing",
@@ -196,7 +198,7 @@ export default function MochiCharacter({
       viewBox="0 0 200 200"
       xmlns="http://www.w3.org/2000/svg"
       preserveAspectRatio="xMidYMid meet"
-      className={className}
+      className={`${styles.idle} ${className}`}
       data-expression={expression}
       {...accessibilityProps}
     >
@@ -269,7 +271,7 @@ export default function MochiCharacter({
         )}
       </defs>
 
-      <g data-part="ground-shadow">
+      <g data-part="ground-shadow" className={styles.shadow}>
         <ellipse
           cx="100"
           cy="183"
@@ -281,237 +283,244 @@ export default function MochiCharacter({
       </g>
 
       <g data-part="character">
-        {config.arms === "resting" && (
-          <g
-            data-part="arms"
-            data-pose="resting"
-            fill={`url(#${id("body-fill")})`}
-            stroke={MOCHI_COLORS.outline}
-            strokeWidth="4"
-          >
-            <ellipse
-              data-part="arm-left"
-              cx="31"
-              cy="149"
-              rx="13.5"
-              ry="10.5"
-              transform="rotate(-48 31 149)"
-            />
-            <ellipse
-              data-part="arm-right"
-              cx="169"
-              cy="149"
-              rx="13.5"
-              ry="10.5"
-              transform="rotate(48 169 149)"
-            />
-          </g>
-        )}
-
-        <g data-part="body">
-          <path d={BODY_PATH} fill={`url(#${id("body-fill")})`} />
-
-          <g clipPath={`url(#${id("body-clip")})`}>
-            <rect
-              x="20"
-              y="140"
-              width="160"
-              height="45"
-              fill={`url(#${id("base-shade")})`}
-            />
-            <ellipse
-              cx="70"
-              cy="80"
-              rx="24"
-              ry="13"
-              transform="rotate(-28 70 80)"
-              fill={`url(#${id("highlight")})`}
-            />
-          </g>
-
-          <path
-            d={BODY_PATH}
-            fill="none"
-            stroke={MOCHI_COLORS.outline}
-            strokeWidth="4"
-            strokeLinejoin="round"
-          />
-        </g>
-
-        <g data-part="leaf" strokeLinecap="round" strokeLinejoin="round">
-          <path
-            d="M99 54 C99 48 101 44 105 41"
-            fill="none"
-            stroke={MOCHI_COLORS.leafDetail}
-            strokeWidth="3.5"
-          />
-          <path
-            d="M104 42 C104 26 118 15 141 14 C141 32 127 44 104 42 Z"
-            fill={`url(#${id("leaf-fill")})`}
-            stroke={MOCHI_COLORS.leafDetail}
-            strokeWidth="3"
-          />
-          <path
-            d="M107 39 Q121 30 135 19"
-            fill="none"
-            stroke={MOCHI_COLORS.leafDetail}
-            strokeWidth="2"
-            opacity="0.8"
-          />
-        </g>
-
-        <g data-part="face" transform={config.faceTransform}>
-          <g data-part="blush">
-            <ellipse
-              cx="59"
-              cy="134"
-              rx="13"
-              ry="8"
-              fill={`url(#${id("blush")})`}
-            />
-            <ellipse
-              cx="141"
-              cy="134"
-              rx="13"
-              ry="8"
-              fill={`url(#${id("blush")})`}
-            />
-          </g>
-
-          {config.brows && (
+        {/* Continuous idle motion lives here; `character` stays free for reactions. */}
+        <g data-part="idle" className={styles.breathe}>
+          {config.arms === "resting" && (
             <g
-              data-part="brows"
-              fill="none"
-              stroke={MOCHI_COLORS.face}
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              opacity="0.7"
+              data-part="arms"
+              data-pose="resting"
+              fill={`url(#${id("body-fill")})`}
+              stroke={MOCHI_COLORS.outline}
+              strokeWidth="4"
             >
-              <path d="M69 94 Q76 89 83 93" />
-              <path d="M117 93 Q124 89 131 94" />
+              <ellipse
+                data-part="arm-left"
+                cx="31"
+                cy="149"
+                rx="13.5"
+                ry="10.5"
+                transform="rotate(-48 31 149)"
+              />
+              <ellipse
+                data-part="arm-right"
+                cx="169"
+                cy="149"
+                rx="13.5"
+                ry="10.5"
+                transform="rotate(48 169 149)"
+              />
             </g>
           )}
 
-          <g data-part="eyes" data-style={config.eyes}>
-            {EYE_CENTERS.map(({ side, cx }) => (
-              <g key={side} data-part={`eye-${side}`}>
-                {config.eyes === "happy" ? (
-                  <path
-                    d={`M${cx - 10} ${EYE_CY + 4} Q${cx} ${EYE_CY - 11} ${cx + 10} ${EYE_CY + 4}`}
-                    fill="none"
-                    stroke={MOCHI_COLORS.face}
-                    strokeWidth="4.5"
-                    strokeLinecap="round"
-                  />
-                ) : (
-                  <OpenEye
-                    cx={cx}
-                    shape={OPEN_EYES[config.eyes]}
-                    fill={`url(#${id("eye-fill")})`}
-                  />
-                )}
-              </g>
-            ))}
+          <g data-part="body">
+            <path d={BODY_PATH} fill={`url(#${id("body-fill")})`} />
+
+            <g clipPath={`url(#${id("body-clip")})`}>
+              <rect
+                x="20"
+                y="140"
+                width="160"
+                height="45"
+                fill={`url(#${id("base-shade")})`}
+              />
+              <ellipse
+                cx="70"
+                cy="80"
+                rx="24"
+                ry="13"
+                transform="rotate(-28 70 80)"
+                fill={`url(#${id("highlight")})`}
+              />
+            </g>
+
+            <path
+              d={BODY_PATH}
+              fill="none"
+              stroke={MOCHI_COLORS.outline}
+              strokeWidth="4"
+              strokeLinejoin="round"
+            />
           </g>
 
-          <g data-part="mouth" data-style={config.mouth}>
-            {mouth.filled ? (
-              <>
-                <path d={mouth.d} fill={MOCHI_COLORS.face} />
-                {mouth.tongue && (
-                  <ellipse
-                    cx="100"
-                    cy={mouth.tongue.cy}
-                    rx={mouth.tongue.rx}
-                    ry={mouth.tongue.ry}
-                    fill={MOCHI_COLORS.tongue}
-                    clipPath={`url(#${id("mouth-clip")})`}
-                  />
-                )}
-              </>
-            ) : (
-              <path
-                d={mouth.d}
+          <g data-part="leaf" strokeLinecap="round" strokeLinejoin="round">
+            <path
+              d="M99 54 C99 48 101 44 105 41"
+              fill="none"
+              stroke={MOCHI_COLORS.leafDetail}
+              strokeWidth="3.5"
+            />
+            <path
+              d="M104 42 C104 26 118 15 141 14 C141 32 127 44 104 42 Z"
+              fill={`url(#${id("leaf-fill")})`}
+              stroke={MOCHI_COLORS.leafDetail}
+              strokeWidth="3"
+            />
+            <path
+              d="M107 39 Q121 30 135 19"
+              fill="none"
+              stroke={MOCHI_COLORS.leafDetail}
+              strokeWidth="2"
+              opacity="0.8"
+            />
+          </g>
+
+          <g data-part="face" transform={config.faceTransform}>
+            <g data-part="blush">
+              <ellipse
+                cx="59"
+                cy="134"
+                rx="13"
+                ry="8"
+                fill={`url(#${id("blush")})`}
+              />
+              <ellipse
+                cx="141"
+                cy="134"
+                rx="13"
+                ry="8"
+                fill={`url(#${id("blush")})`}
+              />
+            </g>
+
+            {config.brows && (
+              <g
+                data-part="brows"
                 fill="none"
                 stroke={MOCHI_COLORS.face}
-                strokeWidth="3.5"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                opacity="0.7"
+              >
+                <path d="M69 94 Q76 89 83 93" />
+                <path d="M117 93 Q124 89 131 94" />
+              </g>
+            )}
+
+            <g
+              data-part="eyes"
+              data-style={config.eyes}
+              className={config.eyes === "happy" ? undefined : styles.blink}
+            >
+              {EYE_CENTERS.map(({ side, cx }) => (
+                <g key={side} data-part={`eye-${side}`}>
+                  {config.eyes === "happy" ? (
+                    <path
+                      d={`M${cx - 10} ${EYE_CY + 4} Q${cx} ${EYE_CY - 11} ${cx + 10} ${EYE_CY + 4}`}
+                      fill="none"
+                      stroke={MOCHI_COLORS.face}
+                      strokeWidth="4.5"
+                      strokeLinecap="round"
+                    />
+                  ) : (
+                    <OpenEye
+                      cx={cx}
+                      shape={OPEN_EYES[config.eyes]}
+                      fill={`url(#${id("eye-fill")})`}
+                    />
+                  )}
+                </g>
+              ))}
+            </g>
+
+            <g data-part="mouth" data-style={config.mouth}>
+              {mouth.filled ? (
+                <>
+                  <path d={mouth.d} fill={MOCHI_COLORS.face} />
+                  {mouth.tongue && (
+                    <ellipse
+                      cx="100"
+                      cy={mouth.tongue.cy}
+                      rx={mouth.tongue.rx}
+                      ry={mouth.tongue.ry}
+                      fill={MOCHI_COLORS.tongue}
+                      clipPath={`url(#${id("mouth-clip")})`}
+                    />
+                  )}
+                </>
+              ) : (
+                <path
+                  d={mouth.d}
+                  fill="none"
+                  stroke={MOCHI_COLORS.face}
+                  strokeWidth="3.5"
+                  strokeLinecap="round"
+                />
+              )}
+            </g>
+          </g>
+
+          {config.accessory === "teacup" && (
+            <g
+              data-part="accessory"
+              data-accessory="teacup"
+              strokeLinejoin="round"
+            >
+              <path
+                d="M79 150 L121 150 L118.5 171 C118 175.5 115 178 110.5 178 L89.5 178 C85 178 82 175.5 81.5 171 Z"
+                fill={ceramicFill}
+                stroke={MOCHI_COLORS.ceramicOutline}
+                strokeWidth="3"
+              />
+              <path
+                d="M80.4 161 L119.6 161"
+                stroke={MOCHI_COLORS.ceramicBand}
+                strokeWidth="3"
+              />
+              <ellipse
+                cx="100"
+                cy="150"
+                rx="21"
+                ry="4.5"
+                fill={MOCHI_COLORS.tea}
+                stroke={MOCHI_COLORS.ceramicOutline}
+                strokeWidth="2.5"
+              />
+              <path
+                d="M86 151.5 Q100 154.5 114 151.5"
+                fill="none"
+                stroke={MOCHI_COLORS.teaShade}
+                strokeWidth="1.5"
                 strokeLinecap="round"
               />
-            )}
-          </g>
+            </g>
+          )}
+
+          {config.arms === "holding" && (
+            <g
+              data-part="arms"
+              data-pose="holding"
+              fill={`url(#${id("body-fill")})`}
+              stroke={MOCHI_COLORS.outline}
+              strokeWidth="3.5"
+            >
+              <ellipse
+                data-part="arm-left"
+                cx="79"
+                cy="163"
+                rx="9.5"
+                ry="8"
+                transform="rotate(-25 79 163)"
+              />
+              <ellipse
+                data-part="arm-right"
+                cx="121"
+                cy="163"
+                rx="9.5"
+                ry="8"
+                transform="rotate(25 121 163)"
+              />
+            </g>
+          )}
+
+          {config.sparkles && (
+            <g data-part="sparkles" fill={MOCHI_COLORS.sparkle}>
+              <path d={sparklePath(44, 50, 10)} />
+              <path d={sparklePath(164, 46, 7.5)} />
+              <path d={sparklePath(180, 92, 5.5)} />
+              <path d={sparklePath(24, 92, 5)} />
+            </g>
+          )}
         </g>
-
-        {config.accessory === "teacup" && (
-          <g
-            data-part="accessory"
-            data-accessory="teacup"
-            strokeLinejoin="round"
-          >
-            <path
-              d="M79 150 L121 150 L118.5 171 C118 175.5 115 178 110.5 178 L89.5 178 C85 178 82 175.5 81.5 171 Z"
-              fill={ceramicFill}
-              stroke={MOCHI_COLORS.ceramicOutline}
-              strokeWidth="3"
-            />
-            <path
-              d="M80.4 161 L119.6 161"
-              stroke={MOCHI_COLORS.ceramicBand}
-              strokeWidth="3"
-            />
-            <ellipse
-              cx="100"
-              cy="150"
-              rx="21"
-              ry="4.5"
-              fill={MOCHI_COLORS.tea}
-              stroke={MOCHI_COLORS.ceramicOutline}
-              strokeWidth="2.5"
-            />
-            <path
-              d="M86 151.5 Q100 154.5 114 151.5"
-              fill="none"
-              stroke={MOCHI_COLORS.teaShade}
-              strokeWidth="1.5"
-              strokeLinecap="round"
-            />
-          </g>
-        )}
-
-        {config.arms === "holding" && (
-          <g
-            data-part="arms"
-            data-pose="holding"
-            fill={`url(#${id("body-fill")})`}
-            stroke={MOCHI_COLORS.outline}
-            strokeWidth="3.5"
-          >
-            <ellipse
-              data-part="arm-left"
-              cx="79"
-              cy="163"
-              rx="9.5"
-              ry="8"
-              transform="rotate(-25 79 163)"
-            />
-            <ellipse
-              data-part="arm-right"
-              cx="121"
-              cy="163"
-              rx="9.5"
-              ry="8"
-              transform="rotate(25 121 163)"
-            />
-          </g>
-        )}
-
-        {config.sparkles && (
-          <g data-part="sparkles" fill={MOCHI_COLORS.sparkle}>
-            <path d={sparklePath(44, 50, 10)} />
-            <path d={sparklePath(164, 46, 7.5)} />
-            <path d={sparklePath(180, 92, 5.5)} />
-            <path d={sparklePath(24, 92, 5)} />
-          </g>
-        )}
       </g>
 
       {config.accessory === "teapot" && (
@@ -528,8 +537,11 @@ export default function MochiCharacter({
             strokeWidth="2.5"
             opacity="0.5"
           >
-            <path d="M10 140 C5 132 14 127 9 118" />
-            <path d="M20 136 C15.5 129 24 124 19.5 115" />
+            <path className={styles.steam} d="M10 140 C5 132 14 127 9 118" />
+            <path
+              className={styles.steam}
+              d="M20 136 C15.5 129 24 124 19.5 115"
+            />
           </g>
 
           <ellipse

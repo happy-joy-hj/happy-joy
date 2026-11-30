@@ -6,6 +6,7 @@ import MochiCharacter, {
   MOCHI_EXPRESSIONS,
   type MochiExpression,
 } from "./mochi-character";
+import styles from "./mochi-character.module.css";
 
 type MochiProps = Parameters<typeof MochiCharacter>[0];
 
@@ -107,5 +108,73 @@ describe("MochiCharacter", () => {
     for (const reference of references) {
       expect(ids).toContain(reference);
     }
+  });
+});
+
+/** Number of <g> groups enclosing the tag that contains `index`. */
+function groupDepthAt(markup: string, index: number) {
+  const before = markup.slice(0, markup.lastIndexOf("<", index));
+  return (
+    (before.match(/<g[\s>]/g)?.length ?? 0) -
+    (before.match(/<\/g>/g)?.length ?? 0)
+  );
+}
+
+function elementWithPart(markup: string, part: string) {
+  return markup.match(new RegExp(`<g[^>]*data-part="${part}"[^>]*>`))?.[0];
+}
+
+describe("MochiCharacter idle animation hooks", () => {
+  it.each(MOCHI_EXPRESSIONS)(
+    "enables breathing and the shadow for %s",
+    (expression) => {
+      const markup = render({ expression, className: "size-14" });
+
+      expect(markup).toMatch(
+        new RegExp(`<svg[^>]*class="${styles.idle} size-14"`),
+      );
+      expect(elementWithPart(markup, "idle")).toContain(styles.breathe);
+      expect(elementWithPart(markup, "ground-shadow")).toContain(styles.shadow);
+    },
+  );
+
+  it.each(["preparation", "brewing", "close", "different"] as const)(
+    "blinks the open eyes for %s",
+    (expression) => {
+      expect(elementWithPart(render({ expression }), "eyes")).toContain(
+        styles.blink,
+      );
+    },
+  );
+
+  it("does not blink the closed Ideal eyes", () => {
+    const markup = render({ expression: "ideal" });
+
+    expect(elementWithPart(markup, "eyes")).not.toContain(styles.blink);
+    expect(markup).not.toContain(styles.blink);
+  });
+
+  it("animates steam only while brewing", () => {
+    for (const expression of MOCHI_EXPRESSIONS) {
+      const steamCount = render({ expression }).split(styles.steam).length - 1;
+
+      expect(steamCount).toBe(expression === "brewing" ? 2 : 0);
+    }
+  });
+
+  it("breathes with the held teacup but keeps the teapot stationary", () => {
+    const cupMarkup = render({ expression: "ideal" });
+    const idleStart = cupMarkup.indexOf('data-part="idle"');
+    const cupStart = cupMarkup.indexOf('data-accessory="teacup"');
+
+    expect(idleStart).toBeGreaterThan(-1);
+    expect(cupStart).toBeGreaterThan(idleStart);
+    expect(groupDepthAt(cupMarkup, cupStart)).toBeGreaterThanOrEqual(2);
+
+    const potMarkup = render({ expression: "brewing" });
+    const potStart = potMarkup.indexOf('data-accessory="teapot"');
+
+    expect(potStart).toBeGreaterThan(-1);
+    expect(groupDepthAt(potMarkup, potStart)).toBe(0);
   });
 });
