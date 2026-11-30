@@ -5,7 +5,10 @@ import {
   evaluateSenchaBrew,
   explainSenchaBrew,
   fahrenheitToCelsius,
+  getMochiExpression,
 } from "./cozy-tea";
+
+import type { SenchaBrewResult } from "./cozy-tea";
 
 describe("evaluateSenchaBrew", () => {
   it.each([
@@ -86,4 +89,52 @@ describe("explainSenchaBrew", () => {
       expect(explanation).toContain(expectedSteepDescription);
     },
   );
+});
+
+describe("getMochiExpression", () => {
+  const previousResult: SenchaBrewResult = {
+    flavor: "gentle",
+    match: "ideal",
+  };
+
+  it("is welcoming in Preparation before any brew", () => {
+    expect(getMochiExpression("preparation", null)).toBe("preparation");
+  });
+
+  it("stays welcoming in Preparation after a previous brew", () => {
+    expect(getMochiExpression("preparation", previousResult)).toBe(
+      "preparation",
+    );
+  });
+
+  it("anticipates the tea while brewing without a previous brew", () => {
+    expect(getMochiExpression("brewing", null)).toBe("brewing");
+  });
+
+  it("anticipates the tea while brewing after a previous brew", () => {
+    expect(getMochiExpression("brewing", previousResult)).toBe("brewing");
+  });
+
+  it.each(["ideal", "close", "different"] as const)(
+    "reacts to a %s match in the Result view",
+    (match) => {
+      expect(getMochiExpression("result", { flavor: "strong", match })).toBe(
+        match,
+      );
+    },
+  );
+
+  it("falls back to Preparation if the Result view has no result", () => {
+    expect(getMochiExpression("result", null)).toBe("preparation");
+  });
+
+  it("matches the result category for every sencha brew", () => {
+    for (const temperature of [70, 85, 100] as const) {
+      for (const steepMinutes of [1, 3, 5] as const) {
+        const result = evaluateSenchaBrew(temperature, steepMinutes);
+
+        expect(getMochiExpression("result", result)).toBe(result.match);
+      }
+    }
+  });
 });
