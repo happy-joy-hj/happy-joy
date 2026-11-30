@@ -77,6 +77,32 @@ const BREW_OUTCOMES: Record<BrewKey, SenchaBrewResult> = {
   "100-5": { flavor: "intense", match: "different" },
 };
 
+export type BrewingView = "preparation" | "brewing" | "result";
+
+export type MochiGameplayExpression =
+  | "preparation"
+  | "brewing"
+  | SenchaBrewResult["match"];
+
+/**
+ * Mochi's expression follows the visible gameplay view. A stored result only
+ * affects the expression while the Result view is shown.
+ */
+export function getMochiExpression(
+  view: BrewingView,
+  result: SenchaBrewResult | null,
+): MochiGameplayExpression {
+  if (view === "brewing") {
+    return "brewing";
+  }
+
+  if (view === "result" && result !== null) {
+    return result.match;
+  }
+
+  return "preparation";
+}
+
 export function evaluateSenchaBrew(
   temperature: SenchaTemperature,
   steepMinutes: SenchaSteepMinutes,

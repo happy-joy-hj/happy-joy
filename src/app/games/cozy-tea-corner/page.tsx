@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
+import MochiCharacter from "@/components/cozy-tea/mochi-character";
 import {
   SENCHA_MATCH_FEEDBACK,
   SENCHA_STEEP_MINUTES,
@@ -9,17 +10,17 @@ import {
   celsiusToFahrenheit,
   evaluateSenchaBrew,
   explainSenchaBrew,
+  getMochiExpression,
 } from "@/lib/cozy-tea";
 
 import type {
+  BrewingView,
   SenchaBrewResult,
   SenchaSteepMinutes,
   SenchaTemperature,
 } from "@/lib/cozy-tea";
 
 type TemperatureUnit = "C" | "F";
-
-type BrewingView = "preparation" | "brewing" | "result";
 
 type CompletedBrew = {
   temperature: SenchaTemperature;
@@ -155,12 +156,20 @@ export default function CozyTeaCornerPage() {
     });
   }, [view]);
 
+  const mochiExpression = getMochiExpression(
+    view,
+    completedBrew?.result ?? null,
+  );
+
   const mochiHeading =
-    view === "brewing"
-      ? "Mochi is waiting for her tea..."
-      : completedBrew
-        ? SENCHA_MATCH_FEEDBACK[completedBrew.result.match].title
-        : "Mochi's order";
+    mochiExpression === "preparation"
+      ? "Mochi's order"
+      : mochiExpression === "brewing"
+        ? "Mochi is waiting for her tea..."
+        : SENCHA_MATCH_FEEDBACK[mochiExpression].title;
+
+  const isShowingReaction =
+    mochiExpression !== "preparation" && mochiExpression !== "brewing";
 
   return (
     <section className="mx-auto flex w-full max-w-6xl flex-col gap-6">
@@ -172,28 +181,30 @@ export default function CozyTeaCornerPage() {
 
       <div className="grid grid-cols-1 items-start gap-6 rounded-3xl border border-border bg-gradient-to-br from-surface to-surface-muted/80 p-5 shadow-sm sm:p-7 lg:grid-cols-2">
         <div className="hidden min-w-0 flex-col items-center gap-3 rounded-2xl border border-primary/10 bg-primary/5 px-5 py-6 text-center lg:col-start-1 lg:row-start-1 lg:flex">
-          <div
-            aria-hidden="true"
-            className="flex size-24 items-center justify-center rounded-full bg-surface text-6xl shadow-sm"
-          >
-            🍵
-          </div>
+          <MochiCharacter
+            expression={mochiExpression}
+            className="block size-44"
+          />
 
           <p className="font-semibold text-primary">{mochiHeading}</p>
 
           <p className="max-w-md text-sm text-foreground/75">
-            One cup of sencha, please! I&apos;d love a smooth, gentle green tea
-            that isn&apos;t too bitter.
+            {isShowingReaction ? (
+              "Ready for another cup."
+            ) : (
+              <>
+                One cup of sencha, please! I&apos;d love a smooth, gentle green
+                tea that isn&apos;t too bitter.
+              </>
+            )}
           </p>
         </div>
         <div className="min-w-0 lg:col-start-2 lg:row-start-1">
           <div className="sticky top-24 z-10 mb-4 flex items-center gap-3 rounded-xl border border-primary/20 bg-surface/95 px-3 py-2 shadow-sm backdrop-blur lg:hidden">
-            <span
-              aria-hidden="true"
-              className="flex size-14 shrink-0 items-center justify-center rounded-full bg-surface-muted text-4xl"
-            >
-              🍵
-            </span>
+            <MochiCharacter
+              expression={mochiExpression}
+              className="block size-14 shrink-0"
+            />
 
             <div className="min-w-0">
               <p className="text-sm leading-5 font-semibold text-primary">
@@ -201,9 +212,9 @@ export default function CozyTeaCornerPage() {
               </p>
 
               <p className="text-xs leading-5 text-foreground/75">
-                {view === "brewing"
+                {mochiExpression === "brewing"
                   ? "Waiting to taste the tea..."
-                  : completedBrew
+                  : isShowingReaction
                     ? "Ready for another cup."
                     : "Gentle sencha, please—not too bitter."}
               </p>
