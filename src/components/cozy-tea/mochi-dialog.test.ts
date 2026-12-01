@@ -81,6 +81,23 @@ describe("MochiDialog", () => {
     }
   });
 
+  it("renders the same markup whether or not a reaction is passed", () => {
+    const withoutReaction = renderDialog("ideal");
+    const withReaction = renderToStaticMarkup(
+      createElement(MochiDialog, {
+        open: false,
+        onClose: () => {},
+        expression: "ideal",
+        motionEnabled: true,
+        reaction: { reaction: "ideal", id: 9 },
+        contextLabel: "Ideal match",
+        summary: null,
+      }),
+    );
+
+    expect(withReaction).toBe(withoutReaction);
+  });
+
   it("shows the visible expression's enlarged Mochi", () => {
     expect(renderDialog("different")).toContain('data-expression="different"');
   });

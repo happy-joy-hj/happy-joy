@@ -2,7 +2,11 @@ import { readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
 
-import { COZY_TEA_LAYOUT_QUERIES, getCozyTeaLayout } from "./cozy-tea-layout";
+import {
+  COZY_TEA_LAYOUT_QUERIES,
+  getCozyTeaLayout,
+  shouldAutoOpenMochiDialog,
+} from "./cozy-tea-layout";
 
 const normalize = (query: string) => query.replace(/\s+/g, " ").trim();
 
@@ -59,5 +63,30 @@ describe("getCozyTeaLayout", () => {
         ),
       ),
     ).toBe("side-by-side");
+  });
+});
+
+describe("shouldAutoOpenMochiDialog", () => {
+  it.each([
+    ["compact", false, true],
+    ["expanded", false, true],
+    ["side-by-side", false, false],
+    ["compact", true, false],
+    ["expanded", true, false],
+    ["side-by-side", true, false],
+  ] as const)(
+    "in the %s layout with the dialog open=%s → %s",
+    (layout, isDialogOpen, expected) => {
+      expect(shouldAutoOpenMochiDialog(layout, isDialogOpen)).toBe(expected);
+    },
+  );
+});
+
+describe("automatic opening for one brew", () => {
+  it("opens once: the brew's own open dialog blocks a second opening", () => {
+    const atBrewStart = shouldAutoOpenMochiDialog("compact", false);
+    const whileThatDialogIsOpen = shouldAutoOpenMochiDialog("compact", true);
+
+    expect([atBrewStart, whileThatDialogIsOpen]).toEqual([true, false]);
   });
 });

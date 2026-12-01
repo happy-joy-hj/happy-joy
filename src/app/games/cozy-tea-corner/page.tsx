@@ -22,8 +22,13 @@ import {
   evaluateSenchaBrew,
   explainSenchaBrew,
   getMochiExpression,
+  getMochiMotionOwners,
   nextMochiReaction,
 } from "@/lib/cozy-tea";
+import {
+  getCozyTeaLayout,
+  shouldAutoOpenMochiDialog,
+} from "@/lib/cozy-tea-layout";
 
 import type {
   BrewingView,
@@ -105,10 +110,13 @@ export default function CozyTeaCornerPage() {
   const mochiDialogOpenRef = useRef(false);
   /** The Mochi trigger that opened the dialog, for focus restoration. */
   const dialogOpenerRef = useRef<HTMLButtonElement | null>(null);
+  /** Manual (from a Mochi trigger) or automatic (on an accepted brew). */
+  const dialogOpenKindRef = useRef<"manual" | "auto">("manual");
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   function openMochiDialog(trigger: HTMLButtonElement) {
     dialogOpenerRef.current = trigger;
+    dialogOpenKindRef.current = "manual";
     mochiDialogOpenRef.current = true;
     setIsMochiDialogOpen(true);
   }
@@ -119,26 +127,57 @@ export default function CozyTeaCornerPage() {
   }
 
   /**
-   * Returns focus to the Mochi that opened the dialog. If a rotation or resize
-   * hid it, uses the Mochi trigger that is visible now, then the page heading.
+   * Manual opening returns focus to the Mochi that opened the dialog (or, if a
+   * rotation or resize hid it, the Mochi trigger visible now). An automatic
+   * brewing dialog returns focus to the Last Result tab once the result is in
+   * (it only exists then), otherwise to the visible Mochi trigger. Both fall
+   * back to the page heading.
    */
   function restoreFocusAfterDialog() {
-    const isVisible = (element: HTMLElement | null) =>
+    const isVisible = (element: HTMLElement | null): element is HTMLElement =>
       element !== null && element.getClientRects().length > 0;
-    const opener = dialogOpenerRef.current;
     const visibleTrigger = [
       ...document.querySelectorAll<HTMLButtonElement>(
         "button[data-mochi-dialog-trigger]",
       ),
     ].find(isVisible);
-    const target = isVisible(opener)
-      ? opener
+    const preferred =
+      dialogOpenKindRef.current === "auto"
+        ? resultNavRef.current
+        : dialogOpenerRef.current;
+    const target = isVisible(preferred)
+      ? preferred
       : (visibleTrigger ?? headingRef.current);
 
     target?.focus({ preventScroll: true });
     dialogOpenerRef.current = null;
+    dialogOpenKindRef.current = "manual";
   }
 
+  /**
+   * Opens the enlarged dialog for an accepted brew in the compact and expanded
+   * layouts, so the player watches Mochi through brewing and the result. The
+   * layout is checked once, at brew start; later resizes never open or close
+   * it. Marking it open before any re-render keeps the background focus and
+   * scroll effects quiet.
+   */
+  function autoOpenMochiDialogForBrew() {
+    if (
+      !shouldAutoOpenMochiDialog(
+        getCozyTeaLayout((query) => window.matchMedia(query).matches),
+        mochiDialogOpenRef.current,
+      )
+    ) {
+      return;
+    }
+
+    dialogOpenerRef.current = null;
+    dialogOpenKindRef.current = "auto";
+    mochiDialogOpenRef.current = true;
+    setIsMochiDialogOpen(true);
+  }
+
+  /** Every genuine completion (timer, immediate, or motion turned off). */
   function completeBrew(submission: CompletedBrew) {
     setCompletedBrew(submission);
     setView("result");
@@ -180,6 +219,10 @@ export default function CozyTeaCornerPage() {
       result: evaluateSenchaBrew(temperature, steepMinutes),
     };
 
+    // The brew is accepted: open the dialog (in the same render as the
+    // brewing or, with motion off, the immediate result).
+    autoOpenMochiDialogForBrew();
+
     if (!motion.motionEnabled) {
       completeBrew(submission);
       return;
@@ -192,7 +235,7 @@ export default function CozyTeaCornerPage() {
 
     pendingBrewRef.current = {
       submission,
-      timer: setTimeout(finishPendingBrew, 1200),
+      timer: setTimeout(finishPendingBrew, 1500),
     };
   }
 
@@ -270,6 +313,11 @@ export default function CozyTeaCornerPage() {
       block: "end",
     });
   }, [view]);
+
+  const mochiMotion = getMochiMotionOwners(
+    motion.motionEnabled,
+    isMochiDialogOpen,
+  );
 
   const mochiExpression = getMochiExpression(
     view,
@@ -382,7 +430,7 @@ export default function CozyTeaCornerPage() {
             <MochiCharacter
               expression={mochiExpression}
               reaction={motion.resolved ? mochiReaction : undefined}
-              motionEnabled={motion.motionEnabled}
+              motionEnabled={mochiMotion.background}
               className="block size-44"
             />
           }
@@ -412,7 +460,7 @@ export default function CozyTeaCornerPage() {
               <MochiCharacter
                 expression={mochiExpression}
                 reaction={motion.resolved ? mochiReaction : undefined}
-                motionEnabled={motion.motionEnabled}
+                motionEnabled={mochiMotion.background}
                 className="block size-14 cozy-expanded:size-32 cozy-expanded:[@media(min-height:1100px)]:size-40"
               />
             }
@@ -695,7 +743,8 @@ export default function CozyTeaCornerPage() {
         onClose={closeMochiDialog}
         onAfterClose={restoreFocusAfterDialog}
         expression={mochiExpression}
-        motionEnabled={motion.motionEnabled}
+        motionEnabled={mochiMotion.dialog}
+        reaction={motion.resolved ? mochiReaction : undefined}
         contextLabel={mochiDialogLabel}
         summary={mochiDialogSummary}
       />

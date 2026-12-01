@@ -8,6 +8,7 @@ import {
   fahrenheitToCelsius,
   getMochiDialogContent,
   getMochiExpression,
+  getMochiMotionOwners,
   INITIAL_MOCHI_REACTION,
   nextMochiReaction,
 } from "./cozy-tea";
@@ -254,5 +255,89 @@ describe("getMochiDialogContent", () => {
         gameplayActions,
       );
     }
+  });
+});
+
+describe("getMochiMotionOwners", () => {
+  it("lets the main game animate while the dialog is closed", () => {
+    expect(getMochiMotionOwners(true, false)).toEqual({
+      background: true,
+      dialog: false,
+    });
+  });
+
+  it("moves all motion to the dialog while it is open", () => {
+    expect(getMochiMotionOwners(true, true)).toEqual({
+      background: false,
+      dialog: true,
+    });
+  });
+
+  it.each([false, true])(
+    "lets nothing animate when motion is off (dialog open=%s)",
+    (isDialogOpen) => {
+      expect(getMochiMotionOwners(false, isDialogOpen)).toEqual({
+        background: false,
+        dialog: false,
+      });
+    },
+  );
+
+  it("never lets both places animate at once", () => {
+    for (const motion of [false, true]) {
+      for (const open of [false, true]) {
+        const owners = getMochiMotionOwners(motion, open);
+
+        expect(owners.background && owners.dialog).toBe(false);
+      }
+    }
+  });
+});
+
+describe("a brew inside one dialog", () => {
+  it("gives brewing and the result separate events to play in turn", () => {
+    const started = nextMochiReaction(INITIAL_MOCHI_REACTION, {
+      type: "brew-started",
+    });
+    const completed = nextMochiReaction(started, {
+      type: "brew-completed",
+      result: evaluateSenchaBrew(85, 3),
+    });
+
+    expect([started.reaction, completed.reaction]).toEqual([
+      "brewing",
+      "different",
+    ]);
+    expect(completed.id).toBeGreaterThan(started.id);
+  });
+
+  it("hands the result back to the main game after an early dismissal", () => {
+    // Open while brewing, closed before the result arrives.
+    expect(getMochiMotionOwners(true, true).dialog).toBe(true);
+    expect(getMochiMotionOwners(true, false)).toEqual({
+      background: true,
+      dialog: false,
+    });
+  });
+});
+
+describe("brew completions as dialog events", () => {
+  it("gives each completion of the same brew its own event", () => {
+    const result = evaluateSenchaBrew(70, 1);
+    const first = nextMochiReaction(INITIAL_MOCHI_REACTION, {
+      type: "brew-completed",
+      result,
+    });
+    const restarted = nextMochiReaction(
+      nextMochiReaction(first, { type: "new-cup" }),
+      { type: "brew-started" },
+    );
+    const second = nextMochiReaction(restarted, {
+      type: "brew-completed",
+      result,
+    });
+
+    expect(second.reaction).toBe(first.reaction);
+    expect(second.id).not.toBe(first.id);
   });
 });
