@@ -1,6 +1,24 @@
 @import "tailwindcss";
 @import "./animations.css";
 
+/*
+ * Cozy Tea Corner layouts. Keep these queries identical to
+ * COZY_TEA_LAYOUT_QUERIES in src/lib/cozy-tea-layout.ts (checked by a test).
+ * Unprefixed classes are the compact (phone) layout.
+ */
+@custom-variant cozy-expanded {
+  @media (min-width: 768px) and (min-height: 700px) and (orientation: portrait),
+    (min-width: 768px) and (max-width: 899.98px) and (min-height: 700px) {
+    @slot;
+  }
+}
+
+@custom-variant cozy-side {
+  @media (min-width: 900px) and (min-height: 500px) and (orientation: landscape) {
+    @slot;
+  }
+}
+
 :root {
   color-scheme: light;
 
