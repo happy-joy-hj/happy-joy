@@ -103,6 +103,41 @@ export function getMochiExpression(
   return "preparation";
 }
 
+/**
+ * A one-time Mochi reaction. The id increases for every reacting gameplay
+ * event, so identical consecutive brews still replay their reaction.
+ */
+export type MochiReactionEvent = {
+  reaction: MochiGameplayExpression;
+  id: number;
+};
+
+/** Gameplay events that trigger a new reaction. Other changes never do. */
+export type MochiReactionTrigger =
+  | { type: "brew-started" }
+  | { type: "brew-completed"; result: SenchaBrewResult }
+  | { type: "new-cup" };
+
+/** Mochi greets the player when the game is first opened. */
+export const INITIAL_MOCHI_REACTION: MochiReactionEvent = {
+  reaction: "preparation",
+  id: 1,
+};
+
+export function nextMochiReaction(
+  previous: MochiReactionEvent,
+  trigger: MochiReactionTrigger,
+): MochiReactionEvent {
+  const reaction: MochiGameplayExpression =
+    trigger.type === "brew-started"
+      ? "brewing"
+      : trigger.type === "brew-completed"
+        ? trigger.result.match
+        : "preparation";
+
+  return { reaction, id: previous.id + 1 };
+}
+
 export function evaluateSenchaBrew(
   temperature: SenchaTemperature,
   steepMinutes: SenchaSteepMinutes,
