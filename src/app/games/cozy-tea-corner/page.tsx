@@ -231,6 +231,15 @@ export default function CozyTeaCornerPage() {
   const isShowingReaction =
     mochiExpression !== "preparation" && mochiExpression !== "brewing";
 
+  const mochiDialogue = isShowingReaction ? (
+    "Ready for another cup."
+  ) : (
+    <>
+      One cup of sencha, please! I&apos;d love a smooth, gentle green tea that
+      isn&apos;t too bitter.
+    </>
+  );
+
   return (
     <section className="mx-auto flex w-full max-w-6xl flex-col gap-6">
       <div className="flex flex-col items-center gap-3">
@@ -275,8 +284,11 @@ export default function CozyTeaCornerPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 items-start gap-6 rounded-3xl border border-border bg-gradient-to-br from-surface to-surface-muted/80 p-5 shadow-sm sm:p-7 lg:grid-cols-2">
-        <div className="hidden min-w-0 flex-col items-center gap-3 rounded-2xl border border-primary/10 bg-primary/5 px-5 py-6 text-center lg:col-start-1 lg:row-start-1 lg:flex">
+      {/* Layouts (see src/lib/cozy-tea-layout.ts): compact by default,
+          `cozy-expanded:` grows the sticky Mochi bar, `cozy-side:` switches
+          to two columns with the larger character panel. */}
+      <div className="grid grid-cols-1 items-start gap-6 rounded-3xl border border-border bg-gradient-to-br from-surface to-surface-muted/80 p-5 shadow-sm sm:p-7 cozy-side:grid-cols-2">
+        <div className="hidden min-w-0 flex-col items-center gap-3 rounded-2xl border border-primary/10 bg-primary/5 px-5 py-6 text-center cozy-side:sticky cozy-side:top-24 cozy-side:col-start-1 cozy-side:row-start-1 cozy-side:flex">
           <MochiCharacter
             expression={mochiExpression}
             reaction={motion.resolved ? mochiReaction : undefined}
@@ -286,32 +298,29 @@ export default function CozyTeaCornerPage() {
 
           <p className="font-semibold text-primary">{mochiHeading}</p>
 
-          <p className="max-w-md text-sm text-foreground/75">
-            {isShowingReaction ? (
-              "Ready for another cup."
-            ) : (
-              <>
-                One cup of sencha, please! I&apos;d love a smooth, gentle green
-                tea that isn&apos;t too bitter.
-              </>
-            )}
-          </p>
+          <p className="max-w-md text-sm text-foreground/75">{mochiDialogue}</p>
         </div>
-        <div className="min-w-0 lg:col-start-2 lg:row-start-1">
-          <div className="sticky top-24 z-10 mb-4 flex items-center gap-3 rounded-xl border border-primary/20 bg-surface/95 px-3 py-2 shadow-sm backdrop-blur lg:hidden">
+        {/* Scroll margins keep keyboard-focused controls clear of the sticky
+            navbar plus the sticky Mochi bar (compact/expanded). */}
+        <div className="min-w-0 cozy-side:col-start-2 cozy-side:row-start-1 [&_:is(button,summary)]:scroll-mt-48 cozy-expanded:[&_:is(button,summary)]:scroll-mt-76 cozy-side:[&_:is(button,summary)]:scroll-mt-24">
+          <div className="sticky top-24 z-10 mb-4 flex items-center gap-3 rounded-xl border border-primary/20 bg-surface/95 px-3 py-2 shadow-sm backdrop-blur cozy-expanded:gap-5 cozy-expanded:rounded-2xl cozy-expanded:px-5 cozy-expanded:py-3 cozy-side:hidden">
             <MochiCharacter
               expression={mochiExpression}
               reaction={motion.resolved ? mochiReaction : undefined}
               motionEnabled={motion.motionEnabled}
-              className="block size-14 shrink-0"
+              className="block size-14 shrink-0 cozy-expanded:size-32 cozy-expanded:[@media(min-height:1100px)]:size-40"
             />
 
             <div className="min-w-0">
-              <p className="text-sm leading-5 font-semibold text-primary">
+              <p className="text-sm leading-5 font-semibold text-primary cozy-expanded:text-lg cozy-expanded:leading-7">
                 {mochiHeading}
               </p>
 
-              <p className="text-xs leading-5 text-foreground/75">
+              <p className="hidden text-sm leading-6 text-foreground/75 cozy-expanded:block">
+                {mochiDialogue}
+              </p>
+
+              <p className="text-xs leading-5 text-foreground/75 cozy-expanded:hidden">
                 {mochiExpression === "brewing"
                   ? "Waiting to taste the tea..."
                   : isShowingReaction
