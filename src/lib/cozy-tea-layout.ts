@@ -22,6 +22,19 @@ export const COZY_TEA_LAYOUT_QUERIES = {
 export type CozyTeaLayout = "compact" | "expanded" | "side-by-side";
 
 /**
+ * Whether an accepted brew should open the enlarged Mochi dialog by itself
+ * (checked once, when brewing starts): yes in the compact and expanded layouts
+ * (where Mochi is small), no side by side (where the large character panel is
+ * already visible), and never when the dialog is already open.
+ */
+export function shouldAutoOpenMochiDialog(
+  layout: CozyTeaLayout,
+  isDialogOpen: boolean,
+): boolean {
+  return !isDialogOpen && layout !== "side-by-side";
+}
+
+/**
  * Resolves the active layout from a media-query matcher, e.g.
  * `getCozyTeaLayout((query) => window.matchMedia(query).matches)`.
  */

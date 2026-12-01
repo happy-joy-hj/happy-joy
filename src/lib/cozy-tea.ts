@@ -139,6 +139,22 @@ export function getMochiDialogContent(
 }
 
 /**
+ * Which Mochi may animate. Only one place owns motion at a time: the enlarged
+ * dialog while it is open, otherwise the main game. Instances without motion
+ * still receive every reaction event and treat it as handled, so nothing is
+ * replayed when ownership moves back.
+ */
+export function getMochiMotionOwners(
+  motionEnabled: boolean,
+  isDialogOpen: boolean,
+) {
+  return {
+    background: motionEnabled && !isDialogOpen,
+    dialog: motionEnabled && isDialogOpen,
+  };
+}
+
+/**
  * A one-time Mochi reaction. The id increases for every reacting gameplay
  * event, so identical consecutive brews still replay their reaction.
  */

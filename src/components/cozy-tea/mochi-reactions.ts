@@ -42,7 +42,7 @@ const REACTION_ANIMATIONS: Record<MochiExpression, ReactionAnimation> = {
     ],
   },
   brewing: {
-    // Shorter than the 1.2s brewing timer so it settles before the result.
+    // Shorter than the brewing timer so it settles before the result.
     duration: 1000,
     easing: "ease-in-out",
     character: [

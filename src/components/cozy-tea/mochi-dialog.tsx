@@ -3,6 +3,7 @@
 import {
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   type MouseEvent,
   type PointerEvent,
@@ -11,7 +12,7 @@ import {
 
 import { getMochiDialogContent } from "../../lib/cozy-tea";
 
-import MochiCharacter from "./mochi-character";
+import MochiCharacter, { type MochiReaction } from "./mochi-character";
 import type { MochiExpression } from "./mochi-expressions";
 
 export type MochiDialogSummary = {
@@ -28,7 +29,14 @@ type MochiDialogProps = {
   /** Runs right after the native dialog has closed, e.g. to restore focus. */
   onAfterClose?: () => void;
   expression: MochiExpression;
+  /** Whether the dialog currently owns Mochi's motion (idle + reactions). */
   motionEnabled: boolean;
+  /**
+   * The current reaction event. The enlarged Mochi only plays events that
+   * arrive while it owns motion and is visible; events that arrive while the
+   * dialog is closed are treated as handled, so opening never replays them.
+   */
+  reaction?: MochiReaction;
   /** Small label above the heading, e.g. "Brewing" or "Ideal match". */
   contextLabel: string;
   /** The submitted brew, only while showing its result. */
@@ -61,8 +69,7 @@ function lockPageScroll() {
 
 /**
  * Enlarged, reaction-only view of Mochi. It never offers gameplay actions:
- * every button just closes it. The enlarged Mochi intentionally receives no
- * one-time reaction event, so opening it never replays an old reaction.
+ * every button just closes it.
  */
 export default function MochiDialog({
   open,
@@ -70,6 +77,7 @@ export default function MochiDialog({
   onAfterClose,
   expression,
   motionEnabled,
+  reaction,
   contextLabel,
   summary,
 }: MochiDialogProps) {
@@ -84,7 +92,9 @@ export default function MochiDialog({
     : "";
 
   // Keep the native dialog in step with `open`, without repeat showModal().
-  useEffect(() => {
+  // A layout effect, so the dialog is already shown before any passive effect
+  // (such as the enlarged Mochi's reaction playback) checks its visibility.
+  useLayoutEffect(() => {
     const dialog = dialogRef.current;
 
     if (!dialog || dialog.open === open) {
@@ -173,6 +183,7 @@ export default function MochiDialog({
       <div className="flex max-h-[calc(100dvh-2rem)] flex-col items-center gap-4 overflow-y-auto bg-gradient-to-b from-surface to-surface-muted/70 px-5 pt-6 pb-5 text-center sm:px-7 [@media(max-height:500px)_and_(orientation:landscape)]:flex-row [@media(max-height:500px)_and_(orientation:landscape)]:text-left">
         <MochiCharacter
           expression={expression}
+          reaction={reaction}
           motionEnabled={motionEnabled}
           className="block size-[clamp(7.5rem,min(60vw,40dvh),17.5rem)] shrink-0 [@media(max-height:500px)_and_(orientation:landscape)]:size-[clamp(7.5rem,55dvh,13rem)]"
         />
