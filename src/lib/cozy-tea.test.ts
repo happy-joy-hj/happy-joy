@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  SENCHA_MATCH_FEEDBACK,
   celsiusToFahrenheit,
   evaluateSenchaBrew,
   explainSenchaBrew,
   fahrenheitToCelsius,
+  getMochiDialogContent,
   getMochiExpression,
   INITIAL_MOCHI_REACTION,
   nextMochiReaction,
@@ -208,5 +210,49 @@ describe("nextMochiReaction", () => {
     nextMochiReaction(previous, { type: "new-cup" });
 
     expect(previous).toEqual(INITIAL_MOCHI_REACTION);
+  });
+});
+
+describe("getMochiDialogContent", () => {
+  it("shows Mochi's order while preparing", () => {
+    expect(getMochiDialogContent("preparation")).toEqual({
+      heading: "Mochi's order",
+      message: expect.stringContaining("smooth, gentle green tea"),
+      dismissLabel: "Back to preparing",
+    });
+  });
+
+  it("shows anticipation while brewing", () => {
+    const content = getMochiDialogContent("brewing");
+
+    expect(content.heading).toBe("Mochi is waiting for her tea...");
+    expect(content.dismissLabel).toBe("Continue brewing");
+  });
+
+  it.each(["ideal", "close", "different"] as const)(
+    "reuses the approved %s feedback",
+    (match) => {
+      expect(getMochiDialogContent(match)).toEqual({
+        heading: SENCHA_MATCH_FEEDBACK[match].title,
+        message: SENCHA_MATCH_FEEDBACK[match].description,
+        dismissLabel: "Continue",
+      });
+    },
+  );
+
+  it("only ever offers dismissal, never a gameplay action", () => {
+    const gameplayActions = /new cup|brew tea|brew again|°|min/i;
+
+    for (const expression of [
+      "preparation",
+      "brewing",
+      "ideal",
+      "close",
+      "different",
+    ] as const) {
+      expect(getMochiDialogContent(expression).dismissLabel).not.toMatch(
+        gameplayActions,
+      );
+    }
   });
 });

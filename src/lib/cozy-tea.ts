@@ -103,6 +103,41 @@ export function getMochiExpression(
   return "preparation";
 }
 
+export type MochiDialogContent = {
+  heading: string;
+  message: string;
+  /** The dialog's only action just closes it (reaction-only dialog). */
+  dismissLabel: string;
+};
+
+/** Text for the enlarged Mochi dialog, following the visible expression. */
+export function getMochiDialogContent(
+  expression: MochiGameplayExpression,
+): MochiDialogContent {
+  if (expression === "preparation") {
+    return {
+      heading: "Mochi's order",
+      message:
+        "One cup of sencha, please! I'd love a smooth, gentle green tea that isn't too bitter.",
+      dismissLabel: "Back to preparing",
+    };
+  }
+
+  if (expression === "brewing") {
+    return {
+      heading: "Mochi is waiting for her tea...",
+      message: "The sencha is steeping. Mochi can't wait to taste it!",
+      dismissLabel: "Continue brewing",
+    };
+  }
+
+  return {
+    heading: SENCHA_MATCH_FEEDBACK[expression].title,
+    message: SENCHA_MATCH_FEEDBACK[expression].description,
+    dismissLabel: "Continue",
+  };
+}
+
 /**
  * A one-time Mochi reaction. The id increases for every reacting gameplay
  * event, so identical consecutive brews still replay their reaction.
