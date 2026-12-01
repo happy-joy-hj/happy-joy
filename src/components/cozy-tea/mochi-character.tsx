@@ -176,6 +176,11 @@ type MochiCharacterProps = {
    * replays. It only plays while it matches the visible `expression`.
    */
   reaction?: MochiReaction;
+  /**
+   * Allows idle and reaction animation. Defaults to true; the system
+   * `prefers-reduced-motion` setting still suppresses motion either way.
+   */
+  motionEnabled?: boolean;
 };
 
 export default function MochiCharacter({
@@ -183,13 +188,14 @@ export default function MochiCharacter({
   title,
   className = "block h-auto w-full",
   reaction,
+  motionEnabled = true,
 }: MochiCharacterProps) {
   const baseId = useId();
   const characterRef = useRef<SVGGElement>(null);
   const sparklesRef = useRef<SVGGElement>(null);
   const shadowRef = useRef<SVGEllipseElement>(null);
 
-  useMochiReaction(reaction, expression, {
+  useMochiReaction(reaction, expression, motionEnabled, {
     character: characterRef,
     sparkles: sparklesRef,
     shadow: shadowRef,
@@ -211,7 +217,7 @@ export default function MochiCharacter({
       viewBox="0 0 200 200"
       xmlns="http://www.w3.org/2000/svg"
       preserveAspectRatio="xMidYMid meet"
-      className={`${styles.idle} ${className}`}
+      className={motionEnabled ? `${styles.idle} ${className}` : className}
       data-expression={expression}
       {...accessibilityProps}
     >

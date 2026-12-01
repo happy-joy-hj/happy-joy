@@ -1,8 +1,15 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 
 import MochiCharacter from "@/components/cozy-tea/mochi-character";
+import { useCozyTeaMotion } from "@/hooks/useCozyTeaMotion";
 import {
   INITIAL_MOCHI_REACTION,
   SENCHA_MATCH_FEEDBACK,
@@ -32,6 +39,11 @@ type CompletedBrew = {
   result: SenchaBrewResult;
 };
 
+type PendingBrew = {
+  submission: CompletedBrew;
+  timer: ReturnType<typeof setTimeout>;
+};
+
 const RESULT_PRESENTATION: Record<
   SenchaBrewResult["match"],
   {
@@ -58,6 +70,7 @@ const RESULT_PRESENTATION: Record<
 };
 
 export default function CozyTeaCornerPage() {
+  const motion = useCozyTeaMotion();
   const [unit, setUnit] = useState<TemperatureUnit>("C");
   const [temperature, setTemperature] = useState<SenchaTemperature | null>(
     null,
@@ -74,18 +87,43 @@ export default function CozyTeaCornerPage() {
   const [mochiReaction, setMochiReaction] = useState<MochiReactionEvent>(
     INITIAL_MOCHI_REACTION,
   );
-  const brewTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  /** The brew waiting on its timer; cleared before it completes (once). */
+  const pendingBrewRef = useRef<PendingBrew | null>(null);
   const preparationNavRef = useRef<HTMLButtonElement>(null);
   const resultNavRef = useRef<HTMLButtonElement>(null);
   const brewButtonRef = useRef<HTMLButtonElement>(null);
   const scrollAfterNewCupRef = useRef(false);
+
+  function completeBrew(submission: CompletedBrew) {
+    setCompletedBrew(submission);
+    setView("result");
+    setMochiReaction((previous) =>
+      nextMochiReaction(previous, {
+        type: "brew-completed",
+        result: submission.result,
+      }),
+    );
+  }
+
+  /** Completes the pending brew now. Safe to call repeatedly. */
+  function finishPendingBrew() {
+    const pending = pendingBrewRef.current;
+
+    if (pending === null) {
+      return;
+    }
+
+    pendingBrewRef.current = null;
+    clearTimeout(pending.timer);
+    completeBrew(pending.submission);
+  }
 
   function handleBrew() {
     if (
       temperature === null ||
       steepMinutes === null ||
       isBrewing ||
-      brewTimerRef.current !== null
+      pendingBrewRef.current !== null
     ) {
       return;
     }
@@ -97,19 +135,8 @@ export default function CozyTeaCornerPage() {
       result: evaluateSenchaBrew(temperature, steepMinutes),
     };
 
-    const completeBrew = () => {
-      setCompletedBrew(submission);
-      setView("result");
-      setMochiReaction((previous) =>
-        nextMochiReaction(previous, {
-          type: "brew-completed",
-          result: submission.result,
-        }),
-      );
-    };
-
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      completeBrew();
+    if (!motion.motionEnabled) {
+      completeBrew(submission);
       return;
     }
 
@@ -118,16 +145,18 @@ export default function CozyTeaCornerPage() {
       nextMochiReaction(previous, { type: "brew-started" }),
     );
 
-    brewTimerRef.current = setTimeout(() => {
-      completeBrew();
-      brewTimerRef.current = null;
-    }, 1200);
+    pendingBrewRef.current = {
+      submission,
+      timer: setTimeout(finishPendingBrew, 1200),
+    };
   }
 
   function handleNewCup() {
-    if (brewTimerRef.current !== null) {
-      clearTimeout(brewTimerRef.current);
-      brewTimerRef.current = null;
+    const pending = pendingBrewRef.current;
+
+    if (pending !== null) {
+      clearTimeout(pending.timer);
+      pendingBrewRef.current = null;
     }
 
     scrollAfterNewCupRef.current = true;
@@ -139,11 +168,21 @@ export default function CozyTeaCornerPage() {
 
   useEffect(() => {
     return () => {
-      if (brewTimerRef.current !== null) {
-        clearTimeout(brewTimerRef.current);
+      if (pendingBrewRef.current !== null) {
+        clearTimeout(pendingBrewRef.current.timer);
       }
     };
   }, []);
+
+  // If motion is turned off (by the player or the system) mid-brew, skip the
+  // remaining wait and show the result for the brew already submitted.
+  const onMotionDisabled = useEffectEvent(finishPendingBrew);
+
+  useEffect(() => {
+    if (!motion.motionEnabled) {
+      onMotionDisabled();
+    }
+  }, [motion.motionEnabled]);
 
   useEffect(() => {
     if (completedBrew === null || view === "brewing") {
@@ -194,17 +233,54 @@ export default function CozyTeaCornerPage() {
 
   return (
     <section className="mx-auto flex w-full max-w-6xl flex-col gap-6">
-      <h1 className="text-center text-3xl text-primary">Cozy Tea Corner</h1>
+      <div className="flex flex-col items-center gap-3">
+        <h1 className="text-center text-3xl text-primary">Cozy Tea Corner</h1>
 
-      <p className="hidden text-center text-foreground/75 sm:block">
-        Take a little break and brew a cozy cup of sencha for Mochi.
-      </p>
+        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+          <p className="hidden text-center text-foreground/75 sm:block">
+            Take a little break and brew a cozy cup of sencha for Mochi.
+          </p>
+
+          {/* Hidden (not removed) until the saved preference is read. The
+              button keeps a fixed size whether or not the system note shows,
+              so nothing shifts. */}
+          <button
+            type="button"
+            aria-label="Motion"
+            aria-pressed={motion.manual === "on"}
+            aria-describedby={
+              motion.systemReducesMotion ? "cozy-tea-motion-note" : undefined
+            }
+            onClick={() =>
+              motion.setManual(motion.manual === "on" ? "off" : "on")
+            }
+            className={`flex h-11 min-w-32 cursor-pointer flex-col items-center justify-center rounded-lg bg-surface text-primary ring-1 ring-border transition-colors ring-inset hover:bg-surface-muted focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none ${
+              motion.resolved ? "" : "invisible"
+            }`}
+          >
+            <span className="text-sm leading-4 font-semibold">
+              Motion: {motion.manual === "off" ? "Off" : "On"}
+            </span>
+
+            {motion.systemReducesMotion && (
+              <span
+                id="cozy-tea-motion-note"
+                className="text-xs leading-3 text-foreground/70"
+              >
+                Paused by system
+                <span className="sr-only"> reduced-motion setting</span>
+              </span>
+            )}
+          </button>
+        </div>
+      </div>
 
       <div className="grid grid-cols-1 items-start gap-6 rounded-3xl border border-border bg-gradient-to-br from-surface to-surface-muted/80 p-5 shadow-sm sm:p-7 lg:grid-cols-2">
         <div className="hidden min-w-0 flex-col items-center gap-3 rounded-2xl border border-primary/10 bg-primary/5 px-5 py-6 text-center lg:col-start-1 lg:row-start-1 lg:flex">
           <MochiCharacter
             expression={mochiExpression}
-            reaction={mochiReaction}
+            reaction={motion.resolved ? mochiReaction : undefined}
+            motionEnabled={motion.motionEnabled}
             className="block size-44"
           />
 
@@ -225,7 +301,8 @@ export default function CozyTeaCornerPage() {
           <div className="sticky top-24 z-10 mb-4 flex items-center gap-3 rounded-xl border border-primary/20 bg-surface/95 px-3 py-2 shadow-sm backdrop-blur lg:hidden">
             <MochiCharacter
               expression={mochiExpression}
-              reaction={mochiReaction}
+              reaction={motion.resolved ? mochiReaction : undefined}
+              motionEnabled={motion.motionEnabled}
               className="block size-14 shrink-0"
             />
 

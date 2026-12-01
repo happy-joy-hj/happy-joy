@@ -123,20 +123,27 @@ type ReactionTargets = {
 };
 
 /**
- * Plays each new reaction once, keyed by its id. Re-renders, expression
- * changes and visibility changes never replay a reaction. A running reaction
- * is cancelled when it is replaced, when the visible expression no longer
- * matches it, or when the component unmounts.
+ * Plays each new reaction once, keyed by its id. Each id is handled exactly
+ * once: it either plays or, if motion is off / the instance is hidden / the
+ * expression no longer matches, it is skipped for good. Re-renders, expression
+ * changes, visibility changes and motion changes never replay a handled id.
+ *
+ * A running reaction is cancelled when it is replaced, when motion is
+ * disabled, when the visible expression no longer matches it, or on unmount.
+ * A reaction interrupted before finishing is released so that an immediate
+ * re-run of the same effect (e.g. React Strict Mode) can decide again.
  */
 export function useMochiReaction(
   reaction: MochiReaction | undefined,
   expression: MochiExpression,
+  motionEnabled: boolean,
   targets: ReactionTargets,
 ) {
   const running = useRef<{
     reaction: MochiExpression;
     animations: Animation[];
   } | null>(null);
+  const handledId = useRef<number | null>(null);
   const expressionRef = useRef(expression);
   const targetsRef = useRef(targets);
 
@@ -152,7 +159,17 @@ export function useMochiReaction(
     const character = targetsRef.current.character.current;
 
     if (
+      reactionId === undefined ||
       reactionName === undefined ||
+      handledId.current === reactionId
+    ) {
+      return;
+    }
+
+    handledId.current = reactionId;
+
+    if (
+      !motionEnabled ||
       character === null ||
       reactionName !== expressionRef.current ||
       !canPlay(character)
@@ -177,14 +194,30 @@ export function useMochiReaction(
     const current = { reaction: reactionName, animations };
     running.current = current;
 
+    // Drop the reference once the whole reaction has finished. Uses the
+    // finish event rather than `finished` promises, which reject on cancel.
+    animations[0].onfinish = () => {
+      if (running.current === current) {
+        running.current = null;
+      }
+    };
+
     return () => {
+      const interrupted = animations.some(
+        (animation) => animation.playState !== "finished",
+      );
+
       animations.forEach((animation) => animation.cancel());
 
       if (running.current === current) {
         running.current = null;
       }
+
+      if (interrupted && handledId.current === reactionId) {
+        handledId.current = null;
+      }
     };
-  }, [reactionId, reactionName]);
+  }, [reactionId, reactionName, motionEnabled]);
 
   useEffect(() => {
     const current = running.current;

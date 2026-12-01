@@ -216,3 +216,36 @@ describe("MochiCharacter reaction hooks", () => {
     }
   });
 });
+
+describe("MochiCharacter motion control", () => {
+  it("enables idle animation by default", () => {
+    expect(render({ className: "size-14" })).toMatch(
+      new RegExp(`<svg[^>]*class="${styles.idle} size-14"`),
+    );
+  });
+
+  it.each(MOCHI_EXPRESSIONS)(
+    "drops only the idle hook for %s when motion is disabled",
+    (expression) => {
+      const enabled = render({ expression, className: "size-14" });
+      const disabled = render({
+        expression,
+        className: "size-14",
+        motionEnabled: false,
+      });
+
+      expect(disabled).not.toContain(styles.idle);
+      expect(disabled).toContain('class="size-14"');
+      expect(disabled).toBe(
+        enabled.replace(`class="${styles.idle} size-14"`, 'class="size-14"'),
+      );
+    },
+  );
+
+  it("keeps accessible labelling when motion is disabled", () => {
+    const markup = render({ title: "Mochi", motionEnabled: false });
+
+    expect(markup).toContain('role="img"');
+    expect(markup).toMatch(/<title id="[^"]+">Mochi<\/title>/);
+  });
+});
