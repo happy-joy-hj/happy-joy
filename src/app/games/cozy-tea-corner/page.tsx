@@ -9,6 +9,9 @@ import {
 } from "react";
 
 import MochiCharacter from "@/components/cozy-tea/mochi-character";
+import MochiDialog, {
+  MochiDialogTrigger,
+} from "@/components/cozy-tea/mochi-dialog";
 import { useCozyTeaMotion } from "@/hooks/useCozyTeaMotion";
 import {
   INITIAL_MOCHI_REACTION,
@@ -93,6 +96,48 @@ export default function CozyTeaCornerPage() {
   const resultNavRef = useRef<HTMLButtonElement>(null);
   const brewButtonRef = useRef<HTMLButtonElement>(null);
   const scrollAfterNewCupRef = useRef(false);
+  const [isMochiDialogOpen, setIsMochiDialogOpen] = useState(false);
+  /**
+   * Mirrors the dialog's open state for the gameplay focus/scroll effects,
+   * which must not act on the background while the modal is open (and must
+   * not re-run just because it closed).
+   */
+  const mochiDialogOpenRef = useRef(false);
+  /** The Mochi trigger that opened the dialog, for focus restoration. */
+  const dialogOpenerRef = useRef<HTMLButtonElement | null>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+
+  function openMochiDialog(trigger: HTMLButtonElement) {
+    dialogOpenerRef.current = trigger;
+    mochiDialogOpenRef.current = true;
+    setIsMochiDialogOpen(true);
+  }
+
+  function closeMochiDialog() {
+    mochiDialogOpenRef.current = false;
+    setIsMochiDialogOpen(false);
+  }
+
+  /**
+   * Returns focus to the Mochi that opened the dialog. If a rotation or resize
+   * hid it, uses the Mochi trigger that is visible now, then the page heading.
+   */
+  function restoreFocusAfterDialog() {
+    const isVisible = (element: HTMLElement | null) =>
+      element !== null && element.getClientRects().length > 0;
+    const opener = dialogOpenerRef.current;
+    const visibleTrigger = [
+      ...document.querySelectorAll<HTMLButtonElement>(
+        "button[data-mochi-dialog-trigger]",
+      ),
+    ].find(isVisible);
+    const target = isVisible(opener)
+      ? opener
+      : (visibleTrigger ?? headingRef.current);
+
+    target?.focus({ preventScroll: true });
+    dialogOpenerRef.current = null;
+  }
 
   function completeBrew(submission: CompletedBrew) {
     setCompletedBrew(submission);
@@ -185,7 +230,11 @@ export default function CozyTeaCornerPage() {
   }, [motion.motionEnabled]);
 
   useEffect(() => {
-    if (completedBrew === null || view === "brewing") {
+    if (
+      completedBrew === null ||
+      view === "brewing" ||
+      mochiDialogOpenRef.current
+    ) {
       return;
     }
 
@@ -201,6 +250,12 @@ export default function CozyTeaCornerPage() {
     }
 
     scrollAfterNewCupRef.current = false;
+
+    // Never scroll the page behind an open modal; the request is dropped, not
+    // deferred, so closing the dialog cannot replay it.
+    if (mochiDialogOpenRef.current) {
+      return;
+    }
 
     const isShortMobile = window.matchMedia(
       "(max-width: 639px) and (max-height: 760px)",
@@ -231,6 +286,27 @@ export default function CozyTeaCornerPage() {
   const isShowingReaction =
     mochiExpression !== "preparation" && mochiExpression !== "brewing";
 
+  // The dialog's brew summary comes only from the submitted brew snapshot, and
+  // only while its result is the visible state.
+  const mochiDialogSummary =
+    isShowingReaction && completedBrew
+      ? {
+          temperature: `${
+            completedBrew.unit === "C"
+              ? completedBrew.temperature
+              : celsiusToFahrenheit(completedBrew.temperature)
+          }°${completedBrew.unit}`,
+          steeping: `${completedBrew.steepMinutes} min`,
+          flavor: completedBrew.result.flavor,
+        }
+      : null;
+
+  const mochiDialogLabel = isShowingReaction
+    ? RESULT_PRESENTATION[mochiExpression].label
+    : mochiExpression === "brewing"
+      ? "Brewing"
+      : "Preparing";
+
   const mochiDialogue = isShowingReaction ? (
     "Ready for another cup."
   ) : (
@@ -243,7 +319,13 @@ export default function CozyTeaCornerPage() {
   return (
     <section className="mx-auto flex w-full max-w-6xl flex-col gap-6">
       <div className="flex flex-col items-center gap-3">
-        <h1 className="text-center text-3xl text-primary">Cozy Tea Corner</h1>
+        <h1
+          ref={headingRef}
+          tabIndex={-1}
+          className="text-center text-3xl text-primary focus:outline-none"
+        >
+          Cozy Tea Corner
+        </h1>
 
         <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
           <p className="hidden text-center text-foreground/75 sm:block">
@@ -288,47 +370,72 @@ export default function CozyTeaCornerPage() {
           `cozy-expanded:` grows the sticky Mochi bar, `cozy-side:` switches
           to two columns with the larger character panel. */}
       <div className="grid grid-cols-1 items-start gap-6 rounded-3xl border border-border bg-gradient-to-br from-surface to-surface-muted/80 p-5 shadow-sm sm:p-7 cozy-side:grid-cols-2">
-        <div className="hidden min-w-0 flex-col items-center gap-3 rounded-2xl border border-primary/10 bg-primary/5 px-5 py-6 text-center cozy-side:sticky cozy-side:top-24 cozy-side:col-start-1 cozy-side:row-start-1 cozy-side:flex">
-          <MochiCharacter
-            expression={mochiExpression}
-            reaction={motion.resolved ? mochiReaction : undefined}
-            motionEnabled={motion.motionEnabled}
-            className="block size-44"
-          />
-
-          <p className="font-semibold text-primary">{mochiHeading}</p>
-
-          <p className="max-w-md text-sm text-foreground/75">{mochiDialogue}</p>
-        </div>
-        {/* Scroll margins keep keyboard-focused controls clear of the sticky
-            navbar plus the sticky Mochi bar (compact/expanded). */}
-        <div className="min-w-0 cozy-side:col-start-2 cozy-side:row-start-1 [&_:is(button,summary)]:scroll-mt-48 cozy-expanded:[&_:is(button,summary)]:scroll-mt-76 cozy-side:[&_:is(button,summary)]:scroll-mt-24">
-          <div className="sticky top-24 z-10 mb-4 flex items-center gap-3 rounded-xl border border-primary/20 bg-surface/95 px-3 py-2 shadow-sm backdrop-blur cozy-expanded:gap-5 cozy-expanded:rounded-2xl cozy-expanded:px-5 cozy-expanded:py-3 cozy-side:hidden">
+        {/* The whole character panel is the dialog trigger. */}
+        <MochiDialogTrigger
+          onOpen={openMochiDialog}
+          motionEnabled={motion.motionEnabled}
+          className="hidden min-w-0 rounded-2xl! cozy-side:sticky cozy-side:top-24 cozy-side:col-start-1 cozy-side:row-start-1 cozy-side:block"
+          panelClassName="flex flex-col items-center gap-3 rounded-2xl border border-primary/10 bg-primary/5 px-5 py-6 text-center group-hover:border-primary/25 group-hover:bg-primary/10 group-hover:shadow-md"
+          descriptionClassName="flex flex-col items-center gap-3"
+          badgeClassName="size-8"
+          character={
             <MochiCharacter
               expression={mochiExpression}
               reaction={motion.resolved ? mochiReaction : undefined}
               motionEnabled={motion.motionEnabled}
-              className="block size-14 shrink-0 cozy-expanded:size-32 cozy-expanded:[@media(min-height:1100px)]:size-40"
+              className="block size-44"
             />
-
-            <div className="min-w-0">
-              <p className="text-sm leading-5 font-semibold text-primary cozy-expanded:text-lg cozy-expanded:leading-7">
+          }
+          description={
+            <>
+              <span className="block text-base leading-7 font-semibold text-primary">
                 {mochiHeading}
-              </p>
+              </span>
 
-              <p className="hidden text-sm leading-6 text-foreground/75 cozy-expanded:block">
+              <span className="block max-w-md text-sm leading-7 text-foreground/75">
                 {mochiDialogue}
-              </p>
+              </span>
+            </>
+          }
+        />
+        {/* Scroll margins keep keyboard-focused controls clear of the sticky
+            navbar plus the sticky Mochi bar (compact/expanded). */}
+        <div className="min-w-0 cozy-side:col-start-2 cozy-side:row-start-1 [&_:is(button,summary)]:scroll-mt-48 cozy-expanded:[&_:is(button,summary)]:scroll-mt-76 cozy-side:[&_:is(button,summary)]:scroll-mt-24">
+          <MochiDialogTrigger
+            onOpen={openMochiDialog}
+            motionEnabled={motion.motionEnabled}
+            className="sticky top-24 z-10 mb-4 block rounded-xl! cozy-expanded:rounded-2xl! cozy-side:hidden"
+            panelClassName="flex items-center gap-3 rounded-xl border border-primary/20 bg-surface/95 px-3 py-2 shadow-sm backdrop-blur group-hover:border-primary/40 group-hover:bg-surface-muted group-hover:shadow-md cozy-expanded:gap-5 cozy-expanded:rounded-2xl cozy-expanded:px-5 cozy-expanded:py-3"
+            descriptionClassName="block min-w-0"
+            badgeClassName="size-5 cozy-expanded:size-7"
+            character={
+              <MochiCharacter
+                expression={mochiExpression}
+                reaction={motion.resolved ? mochiReaction : undefined}
+                motionEnabled={motion.motionEnabled}
+                className="block size-14 cozy-expanded:size-32 cozy-expanded:[@media(min-height:1100px)]:size-40"
+              />
+            }
+            description={
+              <>
+                <span className="block text-sm leading-5 font-semibold text-primary cozy-expanded:text-lg cozy-expanded:leading-7">
+                  {mochiHeading}
+                </span>
 
-              <p className="text-xs leading-5 text-foreground/75 cozy-expanded:hidden">
-                {mochiExpression === "brewing"
-                  ? "Waiting to taste the tea..."
-                  : isShowingReaction
-                    ? "Ready for another cup."
-                    : "Gentle sencha, please—not too bitter."}
-              </p>
-            </div>
-          </div>
+                <span className="hidden text-sm leading-6 text-foreground/75 cozy-expanded:block">
+                  {mochiDialogue}
+                </span>
+
+                <span className="block text-xs leading-5 text-foreground/75 cozy-expanded:hidden">
+                  {mochiExpression === "brewing"
+                    ? "Waiting to taste the tea..."
+                    : isShowingReaction
+                      ? "Ready for another cup."
+                      : "Gentle sencha, please—not too bitter."}
+                </span>
+              </>
+            }
+          />
           {completedBrew && view !== "brewing" && (
             <div
               role="group"
@@ -582,6 +689,16 @@ export default function CozyTeaCornerPage() {
           </div>
         </div>
       </div>
+
+      <MochiDialog
+        open={isMochiDialogOpen}
+        onClose={closeMochiDialog}
+        onAfterClose={restoreFocusAfterDialog}
+        expression={mochiExpression}
+        motionEnabled={motion.motionEnabled}
+        contextLabel={mochiDialogLabel}
+        summary={mochiDialogSummary}
+      />
     </section>
   );
 }
