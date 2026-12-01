@@ -2,11 +2,9 @@ import { createElement, Fragment } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import MochiCharacter, {
-  MOCHI_EXPRESSIONS,
-  type MochiExpression,
-} from "./mochi-character";
+import MochiCharacter from "./mochi-character";
 import styles from "./mochi-character.module.css";
+import { MOCHI_EXPRESSIONS, type MochiExpression } from "./mochi-expressions";
 
 type MochiProps = Parameters<typeof MochiCharacter>[0];
 
@@ -176,5 +174,45 @@ describe("MochiCharacter idle animation hooks", () => {
 
     expect(potStart).toBeGreaterThan(-1);
     expect(groupDepthAt(potMarkup, potStart)).toBe(0);
+  });
+});
+
+describe("MochiCharacter reaction hooks", () => {
+  it("sets up the outer character group for reactions, apart from breathing", () => {
+    const markup = render({ reaction: { reaction: "preparation", id: 1 } });
+    const character = elementWithPart(markup, "character");
+    const idle = elementWithPart(markup, "idle");
+
+    expect(character).toContain(styles.reactionCharacter);
+    expect(character).not.toContain(styles.breathe);
+    expect(idle).toContain(styles.breathe);
+    expect(idle).not.toContain(styles.reactionCharacter);
+  });
+
+  it("gives the shadow ellipse its own reaction hook apart from the idle shadow", () => {
+    const markup = render();
+
+    expect(elementWithPart(markup, "ground-shadow")).not.toContain(
+      styles.reactionShadow,
+    );
+    expect(markup).toMatch(
+      new RegExp(`<ellipse[^>]*class="${styles.reactionShadow}"`),
+    );
+  });
+
+  it("only gives Ideal a sparkle reaction target", () => {
+    for (const expression of MOCHI_EXPRESSIONS) {
+      expect(render({ expression }).includes(styles.reactionSparkles)).toBe(
+        expression === "ideal",
+      );
+    }
+  });
+
+  it("renders identically with or without a reaction request", () => {
+    for (const expression of MOCHI_EXPRESSIONS) {
+      expect(
+        render({ expression, reaction: { reaction: expression, id: 7 } }),
+      ).toBe(render({ expression }));
+    }
   });
 });

@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import MochiCharacter from "@/components/cozy-tea/mochi-character";
 import {
+  INITIAL_MOCHI_REACTION,
   SENCHA_MATCH_FEEDBACK,
   SENCHA_STEEP_MINUTES,
   SENCHA_TEMPERATURES,
@@ -11,10 +12,12 @@ import {
   evaluateSenchaBrew,
   explainSenchaBrew,
   getMochiExpression,
+  nextMochiReaction,
 } from "@/lib/cozy-tea";
 
 import type {
   BrewingView,
+  MochiReactionEvent,
   SenchaBrewResult,
   SenchaSteepMinutes,
   SenchaTemperature,
@@ -68,6 +71,9 @@ export default function CozyTeaCornerPage() {
   const [completedBrew, setCompletedBrew] = useState<CompletedBrew | null>(
     null,
   );
+  const [mochiReaction, setMochiReaction] = useState<MochiReactionEvent>(
+    INITIAL_MOCHI_REACTION,
+  );
   const brewTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const preparationNavRef = useRef<HTMLButtonElement>(null);
   const resultNavRef = useRef<HTMLButtonElement>(null);
@@ -91,17 +97,29 @@ export default function CozyTeaCornerPage() {
       result: evaluateSenchaBrew(temperature, steepMinutes),
     };
 
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const completeBrew = () => {
       setCompletedBrew(submission);
       setView("result");
+      setMochiReaction((previous) =>
+        nextMochiReaction(previous, {
+          type: "brew-completed",
+          result: submission.result,
+        }),
+      );
+    };
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      completeBrew();
       return;
     }
 
     setView("brewing");
+    setMochiReaction((previous) =>
+      nextMochiReaction(previous, { type: "brew-started" }),
+    );
 
     brewTimerRef.current = setTimeout(() => {
-      setCompletedBrew(submission);
-      setView("result");
+      completeBrew();
       brewTimerRef.current = null;
     }, 1200);
   }
@@ -114,6 +132,9 @@ export default function CozyTeaCornerPage() {
 
     scrollAfterNewCupRef.current = true;
     setView("preparation");
+    setMochiReaction((previous) =>
+      nextMochiReaction(previous, { type: "new-cup" }),
+    );
   }
 
   useEffect(() => {
@@ -183,6 +204,7 @@ export default function CozyTeaCornerPage() {
         <div className="hidden min-w-0 flex-col items-center gap-3 rounded-2xl border border-primary/10 bg-primary/5 px-5 py-6 text-center lg:col-start-1 lg:row-start-1 lg:flex">
           <MochiCharacter
             expression={mochiExpression}
+            reaction={mochiReaction}
             className="block size-44"
           />
 
@@ -203,6 +225,7 @@ export default function CozyTeaCornerPage() {
           <div className="sticky top-24 z-10 mb-4 flex items-center gap-3 rounded-xl border border-primary/20 bg-surface/95 px-3 py-2 shadow-sm backdrop-blur lg:hidden">
             <MochiCharacter
               expression={mochiExpression}
+              reaction={mochiReaction}
               className="block size-14 shrink-0"
             />
 

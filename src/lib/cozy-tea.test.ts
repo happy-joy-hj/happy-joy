@@ -6,6 +6,8 @@ import {
   explainSenchaBrew,
   fahrenheitToCelsius,
   getMochiExpression,
+  INITIAL_MOCHI_REACTION,
+  nextMochiReaction,
 } from "./cozy-tea";
 
 import type { SenchaBrewResult } from "./cozy-tea";
@@ -136,5 +138,75 @@ describe("getMochiExpression", () => {
         expect(getMochiExpression("result", result)).toBe(result.match);
       }
     }
+  });
+});
+
+describe("nextMochiReaction", () => {
+  it("greets the player when the game opens", () => {
+    expect(INITIAL_MOCHI_REACTION.reaction).toBe("preparation");
+  });
+
+  it("anticipates the tea when a brew starts", () => {
+    expect(
+      nextMochiReaction(INITIAL_MOCHI_REACTION, { type: "brew-started" })
+        .reaction,
+    ).toBe("brewing");
+  });
+
+  it.each([
+    [70, 1, "ideal"],
+    [70, 3, "close"],
+    [100, 5, "different"],
+  ] as const)(
+    "reacts to a %i°C %i-minute brew with %s",
+    (temperature, steepMinutes, reaction) => {
+      const result = evaluateSenchaBrew(temperature, steepMinutes);
+
+      expect(
+        nextMochiReaction(INITIAL_MOCHI_REACTION, {
+          type: "brew-completed",
+          result,
+        }).reaction,
+      ).toBe(reaction);
+    },
+  );
+
+  it("greets again for a new cup", () => {
+    const afterResult = nextMochiReaction(INITIAL_MOCHI_REACTION, {
+      type: "brew-completed",
+      result: evaluateSenchaBrew(70, 1),
+    });
+
+    expect(nextMochiReaction(afterResult, { type: "new-cup" }).reaction).toBe(
+      "preparation",
+    );
+  });
+
+  it("gives repeated identical brews a new identity every time", () => {
+    const result = evaluateSenchaBrew(70, 1);
+    let event = INITIAL_MOCHI_REACTION;
+    const ids = [event.id];
+
+    for (let cup = 0; cup < 3; cup++) {
+      event = nextMochiReaction(event, { type: "brew-started" });
+      ids.push(event.id);
+      event = nextMochiReaction(event, { type: "brew-completed", result });
+      ids.push(event.id);
+
+      expect(event.reaction).toBe("ideal");
+
+      event = nextMochiReaction(event, { type: "new-cup" });
+      ids.push(event.id);
+    }
+
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it("does not modify the previous event", () => {
+    const previous = { ...INITIAL_MOCHI_REACTION };
+
+    nextMochiReaction(previous, { type: "new-cup" });
+
+    expect(previous).toEqual(INITIAL_MOCHI_REACTION);
   });
 });

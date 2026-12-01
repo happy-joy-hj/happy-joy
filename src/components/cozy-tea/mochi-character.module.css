@@ -6,6 +6,21 @@
  * Transform origins use SVG user units (viewBox 0 0 200 200).
  */
 
+/*
+ * Transform origins for one-time reactions (played from mochi-reactions.ts).
+ * These are static and harmless when no reaction is running.
+ */
+.reactionCharacter {
+  transform-box: view-box;
+  transform-origin: 100px 179px;
+}
+
+.reactionSparkles,
+.reactionShadow {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .idle .breathe {
     transform-box: view-box;

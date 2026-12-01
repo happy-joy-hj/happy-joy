@@ -1,16 +1,13 @@
-import { useId } from "react";
+"use client";
+
+import { useId, useRef } from "react";
 
 import styles from "./mochi-character.module.css";
+import type { MochiExpression } from "./mochi-expressions";
+import { useMochiReaction, type MochiReaction } from "./mochi-reactions";
 
-export const MOCHI_EXPRESSIONS = [
-  "preparation",
-  "brewing",
-  "ideal",
-  "close",
-  "different",
-] as const;
-
-export type MochiExpression = (typeof MOCHI_EXPRESSIONS)[number];
+export type { MochiExpression } from "./mochi-expressions";
+export type { MochiReaction } from "./mochi-reactions";
 
 const MOCHI_COLORS = {
   bodyHighlight: "#FFFDF7",
@@ -174,14 +171,30 @@ type MochiCharacterProps = {
   title?: string;
   /** Controls sizing and layout. The artwork scales to fit the box. */
   className?: string;
+  /**
+   * One-time reaction to play. A new `id` plays it again; the same `id` never
+   * replays. It only plays while it matches the visible `expression`.
+   */
+  reaction?: MochiReaction;
 };
 
 export default function MochiCharacter({
   expression = "preparation",
   title,
   className = "block h-auto w-full",
+  reaction,
 }: MochiCharacterProps) {
   const baseId = useId();
+  const characterRef = useRef<SVGGElement>(null);
+  const sparklesRef = useRef<SVGGElement>(null);
+  const shadowRef = useRef<SVGEllipseElement>(null);
+
+  useMochiReaction(reaction, expression, {
+    character: characterRef,
+    sparkles: sparklesRef,
+    shadow: shadowRef,
+  });
+
   const id = (part: string) => `${baseId}-mochi-${part}`;
   const titleId = id("title");
   const config = EXPRESSIONS[expression];
@@ -273,6 +286,8 @@ export default function MochiCharacter({
 
       <g data-part="ground-shadow" className={styles.shadow}>
         <ellipse
+          ref={shadowRef}
+          className={styles.reactionShadow}
           cx="100"
           cy="183"
           rx="60"
@@ -282,8 +297,12 @@ export default function MochiCharacter({
         />
       </g>
 
-      <g data-part="character">
-        {/* Continuous idle motion lives here; `character` stays free for reactions. */}
+      <g
+        ref={characterRef}
+        data-part="character"
+        className={styles.reactionCharacter}
+      >
+        {/* Continuous idle motion lives here; `character` takes reactions. */}
         <g data-part="idle" className={styles.breathe}>
           {config.arms === "resting" && (
             <g
@@ -513,7 +532,12 @@ export default function MochiCharacter({
           )}
 
           {config.sparkles && (
-            <g data-part="sparkles" fill={MOCHI_COLORS.sparkle}>
+            <g
+              ref={sparklesRef}
+              data-part="sparkles"
+              className={styles.reactionSparkles}
+              fill={MOCHI_COLORS.sparkle}
+            >
               <path d={sparklePath(44, 50, 10)} />
               <path d={sparklePath(164, 46, 7.5)} />
               <path d={sparklePath(180, 92, 5.5)} />
