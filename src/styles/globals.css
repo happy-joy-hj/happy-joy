@@ -36,6 +36,7 @@
 
   --surface: #fffcf7;
   --surface-muted: #f1f4ea;
+  --surface-selected: #cad5b6;
 
   --border: #8d816c;
   --border-subtle: #dcd2bf;
@@ -63,6 +64,7 @@
 
   --color-surface: var(--surface);
   --color-surface-muted: var(--surface-muted);
+  --color-surface-selected: var(--surface-selected);
 
   --color-border: var(--border);
   --color-border-subtle: var(--border-subtle);
