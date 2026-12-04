@@ -7,7 +7,7 @@ export default function Page() {
       <section className="flex flex-col items-center gap-3 text-center">
         <h1 className="text-4xl text-primary sm:text-5xl">Explore Our Games</h1>
 
-        <p className="max-w-xl text-lg text-foreground/75">
+        <p className="max-w-xl text-lg text-muted-foreground">
           Pick a little adventure, take a cozy break, and find something that
           makes you smile.
         </p>

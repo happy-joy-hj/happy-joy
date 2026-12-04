@@ -185,7 +185,7 @@ export default function Page() {
         ].join(" ")}
       >
         <div className="w-full max-w-md px-5 sm:px-6">
-          <div className="mb-1.5 flex items-center justify-between gap-3 text-xs text-foreground/80">
+          <div className="mb-1.5 flex items-center justify-between gap-3 text-xs text-muted-foreground">
             <span className="inline-flex items-center gap-2">
               <i
                 aria-hidden="true"
@@ -394,7 +394,7 @@ export default function Page() {
               No worries! Maybe next time ♡
             </h3>
 
-            <p className="text-sm text-foreground/75">
+            <p className="text-sm text-muted-foreground">
               The kitten waves goodbye. Come back whenever you&apos;d like!
             </p>
           </div>
@@ -419,7 +419,7 @@ export default function Page() {
             <button
               type="button"
               onClick={handleDecline}
-              className="cursor-pointer rounded-lg px-3 py-2 text-sm font-medium text-foreground/75 underline-offset-4 transition-colors hover:text-primary hover:underline focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none"
+              className="cursor-pointer rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground underline-offset-4 transition-colors hover:text-primary hover:underline focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none"
             >
               Maybe later
             </button>

@@ -190,7 +190,7 @@ export default function MochiDialog({
 
         <div className="flex w-full min-w-0 flex-col gap-3">
           <div className="flex flex-col gap-1" aria-live="polite">
-            <p className="text-xs leading-5 font-semibold tracking-wide text-foreground/65 uppercase">
+            <p className="text-xs leading-5 font-semibold tracking-wide text-muted-foreground uppercase">
               {contextLabel}
             </p>
 
@@ -202,7 +202,7 @@ export default function MochiDialog({
             </h2>
           </div>
 
-          <p className="text-sm leading-6 text-foreground/80">
+          <p className="text-sm leading-6 text-muted-foreground">
             {content.message}
           </p>
 
@@ -216,7 +216,7 @@ export default function MochiDialog({
                 ] as const
               ).map(([term, value]) => (
                 <div key={term} className="flex gap-1">
-                  <dt className="text-foreground/70">{term}:</dt>
+                  <dt className="text-muted-foreground">{term}:</dt>
                   <dd
                     className={`font-semibold ${term === "Flavor" ? "capitalize" : ""}`}
                   >
