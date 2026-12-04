@@ -44,7 +44,7 @@ export default function HappyJoyLogo({
         className={`shrink-0 ${styles.symbol}`}
       />
       <span
-        className={`font-extrabold leading-none tracking-tight whitespace-nowrap text-[#465638] ${styles.wordmark}`}
+        className={`font-display leading-none font-bold whitespace-nowrap text-[#465638] ${styles.wordmark}`}
       >
         Happy Joy
       </span>
