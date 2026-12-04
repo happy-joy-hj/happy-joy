@@ -1,8 +1,8 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import HappyJoyLogo from "@/components/brand/happy-joy-logo";
 
 const navItems = [
   { label: "Home", href: "/" },
@@ -17,16 +17,9 @@ export default function Navbar() {
       <div className="container flex items-center justify-between">
         <Link
           href="/"
-          className="rounded-xl focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface focus-visible:outline-none"
+          className="flex shrink-0 items-center rounded-xl focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface focus-visible:outline-none"
         >
-          <Image
-            src="/images/hj-logo.png"
-            alt="Happy Joy"
-            width={825}
-            height={679}
-            className="h-auto w-15"
-            priority
-          />
+          <HappyJoyLogo preload />
         </Link>
 
         <nav className="flex items-center gap-5">
