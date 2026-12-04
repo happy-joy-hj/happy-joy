@@ -51,7 +51,7 @@ export default function GameCard({
       )}
       <div className="flex max-w-75 flex-col gap-1.5">
         <h4 className="text-foreground">{title}</h4>
-        <p className="line-clamp-2 text-foreground/70">{description}</p>
+        <p className="line-clamp-2 text-muted-foreground">{description}</p>
       </div>
       {disabled ? (
         <button

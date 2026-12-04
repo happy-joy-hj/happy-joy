@@ -376,7 +376,7 @@ export default function CozyTeaCornerPage() {
         </h1>
 
         <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
-          <p className="hidden text-center text-foreground/75 sm:block">
+          <p className="hidden text-center text-muted-foreground sm:block">
             Take a little break and brew a cozy cup of sencha for Mochi.
           </p>
 
@@ -404,7 +404,7 @@ export default function CozyTeaCornerPage() {
             {motion.systemReducesMotion && (
               <span
                 id="cozy-tea-motion-note"
-                className="text-xs leading-3 text-foreground/70"
+                className="text-xs leading-3 text-muted-foreground"
               >
                 Paused by system
                 <span className="sr-only"> reduced-motion setting</span>
@@ -417,7 +417,7 @@ export default function CozyTeaCornerPage() {
       {/* Layouts (see src/lib/cozy-tea-layout.ts): compact by default,
           `cozy-expanded:` grows the sticky Mochi bar, `cozy-side:` switches
           to two columns with the larger character panel. */}
-      <div className="grid grid-cols-1 items-start gap-6 rounded-3xl border border-border bg-gradient-to-br from-surface to-surface-muted/80 p-5 shadow-sm sm:p-7 cozy-side:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-6 rounded-3xl border border-border-subtle bg-gradient-to-br from-surface to-surface-muted/80 p-5 shadow-sm sm:p-7 cozy-side:grid-cols-2">
         {/* The whole character panel is the dialog trigger. */}
         <MochiDialogTrigger
           onOpen={openMochiDialog}
@@ -440,7 +440,7 @@ export default function CozyTeaCornerPage() {
                 {mochiHeading}
               </span>
 
-              <span className="block max-w-md text-sm leading-7 text-foreground/75">
+              <span className="block max-w-md text-sm leading-7 text-muted-foreground">
                 {mochiDialogue}
               </span>
             </>
@@ -470,11 +470,11 @@ export default function CozyTeaCornerPage() {
                   {mochiHeading}
                 </span>
 
-                <span className="hidden text-sm leading-6 text-foreground/75 cozy-expanded:block">
+                <span className="hidden text-sm leading-6 text-muted-foreground cozy-expanded:block">
                   {mochiDialogue}
                 </span>
 
-                <span className="block text-xs leading-5 text-foreground/75 cozy-expanded:hidden">
+                <span className="block text-xs leading-5 text-muted-foreground cozy-expanded:hidden">
                   {mochiExpression === "brewing"
                     ? "Waiting to taste the tea..."
                     : isShowingReaction
@@ -533,7 +533,7 @@ export default function CozyTeaCornerPage() {
                   💡 Need a brewing hint?
                 </summary>
 
-                <p className="mt-3 text-sm leading-6 text-foreground/80">
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">
                   Water temperature and steeping time both affect tea flavor.
                   Cooler water often creates a softer, less astringent cup,
                   while hotter water can bring out more bitterness and
@@ -646,7 +646,7 @@ export default function CozyTeaCornerPage() {
                     Brewing Mochi&apos;s sencha...
                   </p>
 
-                  <p className="text-sm text-foreground/70">
+                  <p className="text-sm text-muted-foreground">
                     A cozy cup is on its way!
                   </p>
                 </div>
@@ -667,7 +667,7 @@ export default function CozyTeaCornerPage() {
                   </span>
 
                   <div className="flex min-w-0 flex-col gap-2">
-                    <p className="text-xs font-semibold tracking-wide text-foreground/70 uppercase">
+                    <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
                       {RESULT_PRESENTATION[completedBrew.result.match].label}
                     </p>
 
@@ -677,7 +677,7 @@ export default function CozyTeaCornerPage() {
                   </div>
                 </div>
 
-                <p className="text-sm leading-6 text-foreground/80">
+                <p className="text-sm leading-6 text-muted-foreground">
                   {
                     SENCHA_MATCH_FEEDBACK[completedBrew.result.match]
                       .description
@@ -712,14 +712,14 @@ export default function CozyTeaCornerPage() {
                     🍃 How do brewing choices affect flavor?
                   </h3>
 
-                  <p className="text-sm leading-6 text-foreground/80">
+                  <p className="text-sm leading-6 text-muted-foreground">
                     {explainSenchaBrew(
                       completedBrew.temperature,
                       completedBrew.steepMinutes,
                     )}
                   </p>
 
-                  <p className="text-xs leading-5 text-foreground/65">
+                  <p className="text-xs leading-5 text-muted-foreground">
                     These are general brewing tendencies. Actual tea flavors
                     vary depending on the tea leaves and brewing conditions.
                   </p>

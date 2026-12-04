@@ -25,7 +25,6 @@ type HappyJoyLogoProps = {
  * Happy Joy brand lockup: the Dreamwing butterfly symbol paired with the
  * visible "Happy Joy" wordmark. The symbol is decorative, so the wordmark text
  * alone provides the accessible name (e.g. for a wrapping home link).
- * The Deep Olive wordmark colour is scoped here until brand tokens land.
  */
 export default function HappyJoyLogo({
   size = "md",
@@ -44,7 +43,7 @@ export default function HappyJoyLogo({
         className={`shrink-0 ${styles.symbol}`}
       />
       <span
-        className={`font-display leading-none font-bold whitespace-nowrap text-[#465638] ${styles.wordmark}`}
+        className={`font-display leading-none font-bold whitespace-nowrap text-primary ${styles.wordmark}`}
       >
         Happy Joy
       </span>

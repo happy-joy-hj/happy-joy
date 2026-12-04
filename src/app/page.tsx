@@ -14,7 +14,7 @@ export default function Home() {
           A little joy, one game at a time.
         </h1>
 
-        <p className="max-w-xl text-lg leading-relaxed text-foreground/75">
+        <p className="max-w-xl text-lg leading-relaxed text-muted-foreground">
           Take a break, get comfy, and enjoy a collection of playful little
           games made to brighten your day.
         </p>
