@@ -17,10 +17,10 @@ export default function GameCard({
 }: GameCardProps) {
   const gameImage = (
     <Image
-      src={img || "/images/default.png"}
-      alt={`${title} image`}
-      width={1536}
-      height={1024}
+      src={img || "/images/covers/default-cover.webp"}
+      alt=""
+      width={1200}
+      height={800}
       preload={preload}
       sizes="250px"
       className={`h-auto w-full rounded-xl transition duration-300 ${
@@ -44,6 +44,7 @@ export default function GameCard({
       ) : (
         <Link
           href={href}
+          aria-label={`Play ${title}`}
           className="group w-full max-w-62.5 overflow-hidden rounded-xl"
         >
           {gameImage}
