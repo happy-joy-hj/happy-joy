@@ -3,6 +3,7 @@ export type Game = {
   description: string;
   href: string;
   img?: string;
+  category?: string;
   label?: string;
   disabled?: boolean;
 };
