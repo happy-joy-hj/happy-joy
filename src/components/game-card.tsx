@@ -8,68 +8,93 @@ type GameCardProps = Game & {
 
 export default function GameCard({
   title,
+  category,
   description,
   img,
   href,
-  label = "Play",
+  label,
   disabled = false,
   preload = false,
 }: GameCardProps) {
-  const gameImage = (
-    <Image
-      src={img || "/images/covers/default-cover.webp"}
-      alt=""
-      width={1200}
-      height={800}
-      preload={preload}
-      sizes="250px"
-      className={`h-auto w-full rounded-xl transition duration-300 ${
-        disabled ? "" : "group-hover:scale-[1.03]"
-      }`}
-    />
+  const actionLabel = label ?? (disabled ? "Coming soon" : "Play");
+
+  const content = (
+    <>
+      <div className="overflow-hidden rounded-t-2xl">
+        <Image
+          src={img || "/images/covers/default-cover.webp"}
+          alt=""
+          width={1200}
+          height={800}
+          preload={preload}
+          sizes="(min-width: 1440px) 368px, (min-width: 1024px) 29vw, (min-width: 640px) 45vw, 90vw"
+          className="aspect-3/2 w-full object-cover motion-safe:transition-transform motion-safe:duration-350 motion-safe:ease-out motion-safe:group-hover:scale-[1.035]"
+        />
+      </div>
+
+      <div className="flex flex-1 flex-col gap-2 p-5 sm:p-6">
+        {category && (
+          <p className="text-xs leading-5 font-bold tracking-wider text-secondary-emphasis uppercase">
+            {category}
+          </p>
+        )}
+
+        <h3 className="text-2xl leading-tight text-primary">{title}</h3>
+
+        <p className="text-base leading-relaxed text-muted-foreground">
+          {description}
+        </p>
+
+        <div className="mt-auto pt-4">
+          <div className="flex items-center border-t border-border-subtle pt-4">
+            {disabled ? (
+              <span className="inline-flex min-h-11 items-center gap-2 font-semibold text-muted-foreground">
+                <span
+                  aria-hidden="true"
+                  className="text-lg text-secondary-emphasis"
+                >
+                  ✦
+                </span>
+
+                {actionLabel}
+              </span>
+            ) : (
+              <span className="inline-flex min-h-11 items-center justify-center gap-3 rounded-lg bg-primary px-5 py-2 font-bold text-primary-foreground group-hover:bg-primary/90 motion-safe:transition-colors">
+                {actionLabel}
+
+                <span
+                  aria-hidden="true"
+                  className="text-lg leading-none motion-safe:transition-transform motion-safe:duration-200 motion-safe:group-hover:translate-x-1"
+                >
+                  →
+                </span>
+              </span>
+            )}
+          </div>
+        </div>
+      </div>
+    </>
   );
 
   return (
-    <div
-      className={`flex h-full flex-col items-center justify-center gap-6 rounded-3xl border border-white/70 bg-gradient-to-br from-surface/95 to-surface-muted/85 p-6 text-center shadow-[0_8px_28px_rgba(62,69,66,0.07)] transition-all duration-300 ease-out ${
+    <article
+      className={`flex h-full flex-col rounded-2xl border border-border-subtle bg-surface ${
         disabled
           ? ""
-          : "hover:-translate-y-1.5 hover:shadow-[0_14px_36px_rgba(62,69,66,0.12)]"
+          : "hover:border-primary/50 hover:shadow-[0_8px_22px_rgba(70,86,56,0.12)] motion-safe:transition-[translate,box-shadow,border-color] motion-safe:duration-200 motion-safe:ease-out motion-safe:hover:-translate-y-1"
       }`}
     >
       {disabled ? (
-        <div className="w-full max-w-62.5 overflow-hidden rounded-xl">
-          {gameImage}
-        </div>
+        <div className="flex flex-1 flex-col">{content}</div>
       ) : (
         <Link
           href={href}
-          aria-label={`Play ${title}`}
-          className="group w-full max-w-62.5 overflow-hidden rounded-xl"
+          aria-label={`${actionLabel} ${title}`}
+          className="group flex flex-1 flex-col rounded-2xl focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
         >
-          {gameImage}
+          {content}
         </Link>
       )}
-      <div className="flex max-w-75 flex-col gap-1.5">
-        <h4 className="text-foreground">{title}</h4>
-        <p className="line-clamp-2 text-muted-foreground">{description}</p>
-      </div>
-      {disabled ? (
-        <button
-          type="button"
-          disabled
-          className="w-full max-w-62.5 cursor-not-allowed bg-accent/60 font-semibold text-accent-foreground/60 shadow-none"
-        >
-          {label}
-        </button>
-      ) : (
-        <Link
-          href={href}
-          className="inline-flex w-full max-w-62.5 justify-center rounded-lg bg-accent py-2 font-semibold text-accent-foreground transition hover:-translate-y-0.5 hover:shadow-sm focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
-        >
-          {label}
-        </Link>
-      )}
-    </div>
+    </article>
   );
 }
