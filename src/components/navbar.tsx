@@ -7,6 +7,7 @@ import HappyJoyLogo from "@/components/brand/happy-joy-logo";
 const navItems = [
   { label: "Home", href: "/" },
   { label: "Games", href: "/games" },
+  { label: "About", href: "/about" },
 ];
 
 export default function Navbar() {
@@ -38,7 +39,7 @@ export default function Navbar() {
                 key={item.href}
                 href={item.href}
                 aria-current={isCurrentPage ? "page" : undefined}
-                className={`inline-flex min-h-11 items-center justify-center rounded-full px-3 font-semibold text-primary focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface focus-visible:outline-none motion-safe:transition-colors sm:px-4 ${
+                className={`inline-flex min-h-11 items-center justify-center rounded-full px-2 text-sm font-semibold text-primary focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface focus-visible:outline-none motion-safe:transition-colors sm:px-4 sm:text-base ${
                   isActive ? "bg-surface-selected" : "hover:bg-surface-muted"
                 }`}
               >
