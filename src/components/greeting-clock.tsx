@@ -38,20 +38,26 @@ export default function GreetingClock() {
   });
 
   return (
-    <div className="inline-flex max-w-full items-center justify-center gap-2 rounded-2xl border border-white/60 bg-white/60 px-4 py-3 text-center shadow-sm">
-      <span className="font-semibold text-secondary-emphasis">{greeting}</span>
-
-      <span aria-hidden="true" className="text-foreground/40">
-        ·
+    <div className="flex max-w-full flex-wrap items-center justify-center gap-x-2 gap-y-1 text-sm text-muted-foreground lg:justify-start">
+      <span aria-hidden="true" className="text-base text-secondary-emphasis">
+        ☀
       </span>
 
-      <span className="hidden sm:inline">{date ?? "—"}</span>
+      <span className="font-bold text-primary">{greeting}</span>
 
-      <span aria-hidden="true" className="hidden text-foreground/40 sm:inline">
-        ·
-      </span>
+      {timeNow && (
+        <>
+          <span aria-hidden="true">·</span>
 
-      <span>{time ?? "—"}</span>
+          <span className="hidden sm:inline">{date}</span>
+
+          <span aria-hidden="true" className="hidden sm:inline">
+            ·
+          </span>
+
+          <span>{time}</span>
+        </>
+      )}
     </div>
   );
 }
