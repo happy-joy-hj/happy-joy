@@ -1,12 +1,12 @@
 import Image from "next/image";
 
 const sizes = {
-  // Header lockup. Below 360px the wordmark is kept for screen readers only,
-  // so the symbol and navigation fit without horizontal overflow.
+  // Header lockup. Below 480px the wordmark is kept for screen readers
+  // only, so the symbol and three navigation links fit comfortably.
   md: {
     root: "gap-1.5 sm:gap-2",
     symbol: "size-9 sm:size-11",
-    wordmark: "text-lg max-[359px]:sr-only sm:text-2xl",
+    wordmark: "text-lg max-[479px]:sr-only sm:text-2xl",
   },
   // Compact lockup for secondary placements such as the footer.
   sm: {

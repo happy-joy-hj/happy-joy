@@ -4,6 +4,7 @@ import HappyJoyLogo from "@/components/brand/happy-joy-logo";
 const footerLinks = [
   { label: "Home", href: "/" },
   { label: "Games", href: "/games" },
+  { label: "About", href: "/about" },
 ];
 
 export default function Footer() {
@@ -32,6 +33,17 @@ export default function Footer() {
                 {item.label}
               </Link>
             ))}
+
+            <a
+              href="https://github.com/happy-joy-hj/happy-joy"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Happy Joy source code on GitHub (opens in a new tab)"
+              title="View source code on GitHub"
+              className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-primary hover:bg-surface-muted focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface focus-visible:outline-none motion-safe:transition-colors"
+            >
+              <i className="fa-brands fa-github text-xl" aria-hidden="true" />
+            </a>
           </nav>
         </div>
 
