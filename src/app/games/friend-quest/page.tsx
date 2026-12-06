@@ -91,12 +91,12 @@ export default function Page() {
 
   const imageSrc =
     phase === "final"
-      ? "/images/friend-quest/final.png"
+      ? "/images/friend-quest/final.webp"
       : phase === "declined"
-        ? "/images/friend-quest/initial.png"
+        ? "/images/friend-quest/initial.webp"
         : noIndex >= 1
-          ? `/images/friend-quest/no-series/${noIndex}.png`
-          : "/images/friend-quest/initial.png";
+          ? `/images/friend-quest/no-series/${noIndex}.webp`
+          : "/images/friend-quest/initial.webp";
 
   const showButtons = phase !== "final" && phase !== "declined" && !isAccepting;
   const showNoText = noScale >= 0.05 && stageContent.noText.length > 0;
