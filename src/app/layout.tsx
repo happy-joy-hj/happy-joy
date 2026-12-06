@@ -3,6 +3,12 @@ import { Baloo_2, Nunito, Geist_Mono } from "next/font/google";
 import "@/styles/globals.css";
 import Navbar from "@/components/navbar";
 import Footer from "@/components/footer";
+import {
+  SITE_NAME,
+  SITE_URL,
+  SITE_DESCRIPTION,
+  createPageMetadata,
+} from "@/lib/metadata";
 
 const nunito = Nunito({
   variable: "--font-nunito",
@@ -21,26 +27,15 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const description = "Quick cozy games to help you relax and smile.";
-
 export const metadata: Metadata = {
-  metadataBase: new URL("https://happy-joy.vercel.app"),
+  ...createPageMetadata({
+    title: SITE_NAME,
+    description: SITE_DESCRIPTION,
+  }),
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "Happy Joy",
-    template: "%s | Happy Joy",
-  },
-  description,
-  openGraph: {
-    title: "Happy Joy",
-    description,
-    url: "/",
-    siteName: "Happy Joy",
-    type: "website",
-  },
-  twitter: {
-    card: "summary",
-    title: "Happy Joy",
-    description,
+    default: SITE_NAME,
+    template: `%s | ${SITE_NAME}`,
   },
 };
 

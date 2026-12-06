@@ -1,6 +1,14 @@
 import Image from "next/image";
 import GameSection from "@/components/game-section";
 import { games } from "@/lib/data/games";
+import { createPageMetadata } from "@/lib/metadata";
+
+export const metadata = createPageMetadata({
+  title: "Games",
+  description:
+    "Explore Happy Joy's collection of cute and fun games, from playful friendship adventures to cozy tea breaks.",
+  path: "/games",
+});
 
 export default function Page() {
   return (

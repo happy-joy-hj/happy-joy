@@ -1,26 +1,13 @@
-import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { createPageMetadata } from "@/lib/metadata";
 
-const description =
-  "Discover the personal story, creative inspirations, and little moments of happiness behind Happy Joy.";
-
-export const metadata: Metadata = {
+export const metadata = createPageMetadata({
   title: "About",
-  description,
-  openGraph: {
-    title: "About | Happy Joy",
-    description,
-    url: "/about",
-    siteName: "Happy Joy",
-    type: "website",
-  },
-  twitter: {
-    card: "summary",
-    title: "About | Happy Joy",
-    description,
-  },
-};
+  description:
+    "Discover the personal story, creative inspirations, and little moments of happiness behind Happy Joy.",
+  path: "/about",
+});
 
 export default function AboutPage() {
   return (
