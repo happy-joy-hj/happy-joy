@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Baloo_2, Nunito } from "next/font/google";
-import "@fortawesome/fontawesome-free/css/all.min.css";
 import "@/styles/globals.css";
 import Navbar from "@/components/navbar";
 import Footer from "@/components/footer";

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { createPageMetadata } from "@/lib/metadata";
+import SiteIcon from "@/components/ui/site-icon";
 
 export const metadata = createPageMetadata({
   title: "About",
@@ -82,7 +83,7 @@ export default function AboutPage() {
             rel="noopener noreferrer"
             className="group inline-flex min-h-11 w-fit items-center gap-2 rounded-md font-semibold text-primary underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
           >
-            <i className="fa-brands fa-github text-xl" aria-hidden="true" />
+            <SiteIcon name="github" className="size-5 shrink-0" />
             Happy Joy on GitHub
             <span aria-hidden="true">↗</span>
             <span className="sr-only"> (opens in a new tab)</span>
