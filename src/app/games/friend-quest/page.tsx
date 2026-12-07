@@ -185,7 +185,7 @@ export default function Page() {
         ].join(" ")}
       >
         <div className="w-full max-w-md px-5 sm:px-6">
-          <div className="mb-1.5 flex items-center justify-between gap-3 text-xs text-muted-foreground">
+          <div className="mb-1.5 flex items-center justify-between gap-3 text-sm text-muted-foreground">
             <span className="inline-flex items-center gap-2">
               <i
                 aria-hidden="true"
@@ -260,7 +260,7 @@ export default function Page() {
                   aria-label="Say yes and befriend the kitten"
                   onClick={handleYes}
                   style={{ width: BASE_W, height: BASE_H }}
-                  className="grid cursor-pointer place-items-center rounded-full bg-primary text-primary-foreground transition-transform duration-150 focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none active:scale-95"
+                  className="grid cursor-pointer place-items-center rounded-full bg-primary px-3 py-2 text-sm text-primary-foreground transition-transform duration-150 focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none active:scale-95"
                 >
                   <span className="inline-flex items-center justify-center gap-2">
                     <i
@@ -279,7 +279,7 @@ export default function Page() {
                   aria-label="Say no and continue the game"
                   onClick={handleNo}
                   style={{ width: BASE_W, height: BASE_H }}
-                  className="grid cursor-pointer place-items-center rounded-full bg-secondary text-secondary-foreground transition-transform duration-150 focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none active:scale-95"
+                  className="grid cursor-pointer place-items-center rounded-full bg-secondary px-3 py-2 text-sm text-secondary-foreground transition-transform duration-150 focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none active:scale-95"
                 >
                   <span className="inline-flex items-center justify-center gap-2">
                     <i
@@ -307,7 +307,7 @@ export default function Page() {
                       height: BASE_H,
                       transform: `scale(${yesScale})`,
                     }}
-                    className="friend-quest-motion pointer-events-auto grid origin-center cursor-pointer place-items-center rounded-full bg-primary text-primary-foreground transition-transform duration-200 ease-out focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none motion-reduce:transition-none"
+                    className="friend-quest-motion pointer-events-auto grid origin-center cursor-pointer place-items-center rounded-full bg-primary px-3 py-2 text-sm text-primary-foreground transition-transform duration-200 ease-out focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none motion-reduce:transition-none"
                   >
                     <span className="inline-flex items-center justify-center gap-1.5 px-2">
                       <i
@@ -332,7 +332,7 @@ export default function Page() {
                     left: noPos.x,
                     top: noPos.y,
                   }}
-                  className="absolute grid cursor-pointer place-items-center rounded-full focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+                  className="absolute grid cursor-pointer place-items-center rounded-full px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
                 >
                   <span
                     aria-hidden="true"

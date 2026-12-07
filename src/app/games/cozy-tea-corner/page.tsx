@@ -393,7 +393,7 @@ export default function CozyTeaCornerPage() {
             onClick={() =>
               motion.setManual(motion.manual === "on" ? "off" : "on")
             }
-            className={`flex h-11 min-w-32 cursor-pointer flex-col items-center justify-center rounded-lg bg-surface text-primary ring-1 ring-border transition-colors ring-inset hover:bg-surface-muted focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none ${
+            className={`flex h-11 min-w-32 cursor-pointer flex-col items-center justify-center rounded-lg bg-surface px-3 py-2 text-primary ring-1 ring-border transition-colors ring-inset hover:bg-surface-muted focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none ${
               motion.resolved ? "" : "invisible"
             }`}
           >

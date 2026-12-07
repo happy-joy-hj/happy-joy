@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Baloo_2, Nunito, Geist_Mono } from "next/font/google";
+import { Baloo_2, Nunito } from "next/font/google";
 import "@fortawesome/fontawesome-free/css/all.min.css";
 import "@/styles/globals.css";
 import Navbar from "@/components/navbar";
@@ -23,11 +23,6 @@ const baloo2 = Baloo_2({
   display: "swap",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
 export const metadata: Metadata = {
   ...createPageMetadata({
     title: SITE_NAME,
@@ -48,7 +43,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${nunito.variable} ${baloo2.variable} ${geistMono.variable} flex min-h-screen flex-col font-sans antialiased`}
+        className={`${nunito.variable} ${baloo2.variable} flex min-h-screen flex-col font-sans antialiased`}
       >
         <Navbar />
         <main className="container flex-1">{children}</main>
