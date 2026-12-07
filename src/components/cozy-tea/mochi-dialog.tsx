@@ -165,7 +165,7 @@ export default function MochiDialog({
         type="button"
         aria-label="Close"
         onClick={onClose}
-        className={`absolute top-3 right-3 z-10 flex size-11 cursor-pointer items-center justify-center bg-surface/90 p-0! text-primary ring-1 ring-border ring-inset hover:bg-surface-muted focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none ${closeMotion}`}
+        className={`absolute top-3 right-3 z-10 flex size-11 cursor-pointer items-center justify-center rounded-lg bg-surface/90 p-0 text-primary ring-1 ring-border ring-inset hover:bg-surface-muted focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none ${closeMotion}`}
       >
         <svg
           aria-hidden="true"
@@ -230,7 +230,7 @@ export default function MochiDialog({
           <button
             type="button"
             onClick={onClose}
-            className={`min-h-11 w-full cursor-pointer rounded-xl bg-[#295F53] font-semibold text-white hover:shadow-sm hover:brightness-95 focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface focus-visible:outline-none ${continueMotion}`}
+            className={`min-h-11 w-full cursor-pointer rounded-xl bg-[#295F53] px-3 py-2 font-semibold text-white hover:shadow-sm hover:brightness-95 focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface focus-visible:outline-none ${continueMotion}`}
           >
             {content.dismissLabel}
           </button>
@@ -294,7 +294,7 @@ export function MochiDialogTrigger({
       aria-describedby={descriptionId}
       data-mochi-dialog-trigger=""
       onClick={(event) => onOpen(event.currentTarget)}
-      className={`group w-full cursor-pointer bg-transparent p-0! text-left focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface focus-visible:outline-none ${className}`}
+      className={`group w-full cursor-pointer bg-transparent p-0 text-left focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface focus-visible:outline-none ${className}`}
     >
       <span className={`${panelMotion} ${panelClassName}`}>
         <span className={`relative inline-block shrink-0 ${characterMotion}`}>

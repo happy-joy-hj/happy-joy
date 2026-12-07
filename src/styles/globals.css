@@ -78,19 +78,11 @@
 
   --font-sans: var(--font-nunito);
   --font-display: var(--font-baloo-2);
-  --font-mono: var(--font-geist-mono);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-}
-
-button {
-  border-radius: var(--radius-lg);
-  border: none;
-  padding-inline: calc(var(--spacing) * 3);
-  padding-block: calc(var(--spacing) * 2);
 }
 
 @layer base {
@@ -115,9 +107,6 @@ button {
   }
   p {
     @apply text-base leading-7;
-  }
-  span {
-    @apply text-sm;
   }
 }
 

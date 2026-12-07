@@ -48,7 +48,7 @@ export default function GameCard({
         <div className="mt-auto pt-4">
           <div className="flex items-center border-t border-border-subtle pt-4">
             {disabled ? (
-              <span className="inline-flex min-h-11 items-center gap-2 font-semibold text-muted-foreground">
+              <span className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-muted-foreground">
                 <span
                   aria-hidden="true"
                   className="text-lg text-secondary-emphasis"
@@ -59,7 +59,7 @@ export default function GameCard({
                 {actionLabel}
               </span>
             ) : (
-              <span className="inline-flex min-h-11 items-center justify-center gap-3 rounded-lg bg-primary px-5 py-2 font-bold text-primary-foreground group-hover:bg-primary/90 motion-safe:transition-colors">
+              <span className="inline-flex min-h-11 items-center justify-center gap-3 rounded-lg bg-primary px-5 py-2 text-sm font-bold text-primary-foreground group-hover:bg-primary/90 motion-safe:transition-colors">
                 {actionLabel}
 
                 <span
