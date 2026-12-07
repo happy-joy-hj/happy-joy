@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import SiteIcon from "@/components/ui/site-icon";
 
 export default function NotFound() {
   return (
@@ -41,7 +42,7 @@ export default function NotFound() {
           href="/"
           className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 font-bold text-primary-foreground hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none motion-safe:transition-colors"
         >
-          <i className="fa-solid fa-house" aria-hidden="true" />
+          <SiteIcon name="home" className="size-4 shrink-0" />
           Back to Home
         </Link>
 

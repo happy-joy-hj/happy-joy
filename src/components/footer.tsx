@@ -1,5 +1,6 @@
 import Link from "next/link";
 import HappyJoyLogo from "@/components/brand/happy-joy-logo";
+import SiteIcon from "@/components/ui/site-icon";
 
 const footerLinks = [
   { label: "Home", href: "/" },
@@ -42,7 +43,7 @@ export default function Footer() {
               title="View source code on GitHub"
               className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-primary hover:bg-surface-muted focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface focus-visible:outline-none motion-safe:transition-colors"
             >
-              <i className="fa-brands fa-github text-xl" aria-hidden="true" />
+              <SiteIcon name="github" className="size-5 shrink-0" />
             </a>
           </nav>
         </div>

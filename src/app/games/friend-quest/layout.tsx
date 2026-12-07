@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import "@fortawesome/fontawesome-free/css/all.min.css";
 import { createPageMetadata } from "@/lib/metadata";
 
 export const metadata = createPageMetadata({
