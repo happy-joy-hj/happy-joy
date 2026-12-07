@@ -44,8 +44,9 @@ export default function HomeHero() {
           alt="An orange kitten and Mochi enjoying a tea picnic in a sunny garden beneath a butterfly."
           width={1440}
           height={960}
-          preload
-          sizes="(min-width: 1280px) 600px, (min-width: 1024px) 45vw, 85vw"
+          loading="eager"
+          fetchPriority="high"
+          sizes="(min-width: 1280px) 600px, (min-width: 1024px) 45vw, (min-width: 768px) calc(90vw - 64px), calc(90vw - 48px)"
           className="h-auto w-full rounded-3xl"
         />
       </div>

@@ -27,7 +27,7 @@ export default function GameCard({
           width={1200}
           height={800}
           preload={preload}
-          sizes="(min-width: 1440px) 368px, (min-width: 1024px) 29vw, (min-width: 640px) 45vw, 90vw"
+          sizes="(min-width: 1387px) 368px, (min-width: 1280px) calc(30vw - 48px), (min-width: 1024px) calc(30vw - 42.67px), (min-width: 768px) calc(45vw - 42px), (min-width: 640px) calc(45vw - 34px), calc(90vw - 48px)"
           className="aspect-3/2 w-full object-cover motion-safe:transition-transform motion-safe:duration-350 motion-safe:ease-out motion-safe:group-hover:scale-[1.035]"
         />
       </div>
